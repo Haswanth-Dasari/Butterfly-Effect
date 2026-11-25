@@ -6,13 +6,15 @@ ALTER FUNCTION start_playthrough(TEXT, TEXT, BOOLEAN, TEXT) SECURITY DEFINER SET
 ALTER FUNCTION story_scene(INT, INT) SECURITY DEFINER SET search_path = public, pg_temp;
 ALTER FUNCTION story_board(INT, INT) SECURITY DEFINER SET search_path = public, pg_temp;
 ALTER FUNCTION story_compass(INT, INT) SECURITY DEFINER SET search_path = public, pg_temp;
+ALTER FUNCTION story_reckoning(INT, INT) SECURITY DEFINER SET search_path = public, pg_temp;
+ALTER FUNCTION story_resolve(INT, INT, event) SECURITY DEFINER SET search_path = public, pg_temp;
 
 GRANT SELECT ON scenario, case_link, clue, clue_link, story_day, story_beat, story_option, story_ending, playthrough,
     story_witness, story_witness_factor, story_night
     TO game_master_role, auditor_role;
 
 GRANT EXECUTE ON FUNCTION
-    story_choose, story_scene, story_board, story_compass, story_beat_available, story_chose,
+    story_choose, story_scene, story_board, story_compass, story_reckoning, story_beat_available, story_chose,
     story_actions_used, story_link_strength, story_progress, story_actor_claim, current_tick
 TO player_role;
 

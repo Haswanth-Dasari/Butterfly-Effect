@@ -1,6 +1,6 @@
 # Who Burned the Mill? — the playable slice, as built
 
-The slice covers **Days 1–8**: the three quiet days, the fire, the arrival of the law, the first night the villain acts, and the false confession. It runs on the real database engine; nothing about the story lives in application code.
+The story now covers **all twelve days**: the three quiet days, the fire, the arrival of the law, two nights where the villain acts, the false confession, Maren's confession, the ambush, the well, Wick's offer, the Moot, and the Reckoning. It runs on the real database engine; nothing about the story lives in application code.
 
 ## What changed from the bible when it met the engine
 
@@ -41,13 +41,23 @@ Playtest feedback: the opening was fine but not gripping, and the rules were not
 - **Day 8, the confession:** a forged note closes the case. Suspicion falls and you are free, and Wick offers a purse. Taking it is the **Convenient Peace** ending; staying keeps you digging in a village that wants you to stop. Marker events (`_night7:ines` etc.) make the right scenes appear for whoever died.
 - **Tests:** `db/tests/15_story_nights_tests.sql` proves the targeting rules (default victim, finding Giles redirects Wick, protection saves a life, protecting everyone frames you, pressing Maren without protecting her gets her killed, the hidden decision is hidden, the chain verifies).
 
+## Days 9 to 12 and the endings
+
+- **Day 9:** if you never earned Pike's trust you are **arrested** and lose the day (three synthetic cost-1 choices drain your actions), though the cell can become a breakthrough. If Maren trusts you enough (state `trust_maren >= 55`, set up by a day-start rule that drops a marker) she **breaks and confesses**; protect her, or Wick silences her that night. Hesper gives the autopsy; Pike shows his Eskdale file if he trusts you. Walking home alone with Danger above 45 invites the **ambush** at the millrace.
+- **Night 9:** the same `wick_pick_target` function, now with Hesper among the witnesses and `maren_broke` as a new threat factor. Each death adds to `deaths`.
+- **Day 10, the well:** who holds the rope depends on whom you earned (Pike, Elspeth, Corwen, or nobody: a riskier solo descent). The **cache** gives the Deed, the Company's letters (with the Reeve's seal) and the page about your father. You may take the evidence or only memorise it.
+- **Day 11:** Wick's offer (refuse, accept = **Wick's Heir**, or stall); where you hide the evidence (with someone you trust it survives; in the house it is stolen); rally Thorn, Hesper and Elspeth as **allies**.
+- **Day 12, the Moot:** answer the charge; **press three of the seven links** (the crowd's reaction text depends on each link's strength: `story_option.result_variants`); then name a culprit, stay silent, or run. The choice marked `resolves` calls **`story_resolve()`**, which picks the first matching row of `story_ending` (highest priority): conditions are data (`verdict`, `min_proven`, `needs_clues`, `needs_state`, `max_state`). Endings: The Village Remembers, The Hard Truth, Ashes and Law, The Rope, three kinds of The Wrong Rope, Mercy, Flight, Wick's Heir, Convenient Peace, and The Smoke Takes You.
+- **The Reckoning:** after any ending `story_reckoning()` returns the chain including hidden events (`payload.reckon` on events, `reckon_line` on choices): what Wick did, in the order it happened. It is refused until the story is over.
+- **Tests:** `db/tests/16_story_climax_tests.sql` covers the arrest, Maren's confession and silencing, the redirected night, the ambush, the descent, the hiding place, Wick's offer, every ending from data, the result variants, the Reckoning's lock, and the hash chain.
+
 ## What is playable
 
-41 scenes, 93 choices, 23 clues, 5 new characters, two endings (the fire, Convenient Peace), a villain who acts at night, the Case Board, the optional Compass, the Almanac, an Evening Bell that narrates what changed, and a "To be continued" card after day 4.
+63 scenes, 138 choices, 30 clues, 5 new characters, 12 endings, a villain who acts at night, the Case Board, the Moot and the Reckoning, the optional Compass, the Almanac, an Evening Bell that narrates what changed, and a "To be continued" card after day 4.
 
-## Not built yet (next)
+## Not built yet (ideas for later)
 
-Days 9–12 (Maren's confession, the second cleanup night, the ambush, the well, Wick's offer, the Moot), the Deduction Board's by-hand clue placement, the Reckoning screen, Second Chance as a story power, and the Drama and Survival stories.
+The by-hand Deduction Board (placing clues into links yourself), Second Chance as a story power, a fallback ending when Suspicion reaches 100, and the Drama and Survival stories.
 
 ## How to add or change a scene
 

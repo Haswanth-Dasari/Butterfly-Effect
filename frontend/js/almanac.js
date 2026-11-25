@@ -7,7 +7,7 @@ export const CHAPTERS = [
   { id: 'case', title: 'Your case', body: [
     'You are Rowan Hollis, mill helper at Tobin\u2019s Mill, foster child of the Hollis family. On the night of the third day the mill burns and Tobin is found dead. Every sign points at you. The Reeve arrives on the twelfth day to judge, and unless you find the truth, you are the verdict.',
     'You win by understanding what really happened and proving it. There is no combat and no timer except the calendar: every day the village moves on, whether or not you do.',
-    'The game you are playing now covers the first eight days: the three quiet days before the fire, the fire itself, the arrival of the law, and the first night something is decided without you.'] },
+    'The game covers twelve days: the three quiet days before the fire, the fire itself, the arrival of the law, the nights something is decided without you, the well, and the Moot.'] },
   { id: 'day', title: 'How a day works', body: [
     'Each day has a morning, a daytime and a night. You have THREE actions a day, spent on scenes (see \u201cScenes and choices\u201d). When you are done, press End day. Time moves on: prices drift, moods change, and consequences set in motion days ago finally arrive. The Evening Bell tells you what changed.',
     'You cannot save actions for tomorrow. A day you spend badly is gone.'] },
@@ -44,6 +44,10 @@ export const CHAPTERS = [
     'What you do changes who that is. Talking to a witness, finding them, telling the wrong person what you have learned, all make them more exposed. Protecting someone, by sitting up with them or sheltering them, means he cannot act on them that night. Protection costs an action, and you only have three.',
     'You cannot protect everyone. If everyone he would act on is protected, he turns on you instead. The village always feels wrong the day before: dogs that will not settle, doors left open. Pay attention to the first scene of the day.',
     'After a night like this, grief costs you something too: sometimes an action the next day.'] },
+  { id: 'moot', title: 'The Moot (the final trial)', body: [
+    'On the last day the Reeve arrives and the whole village gathers on the commons. First you answer the charge. Then you press your case, one question at a time: you may press only three, so choose the ones you can prove. The crowd reacts to each according to how strong that question really is. A Proven link lands like a hammer. A question you cannot answer is laughed at.',
+    'Finally you must name a culprit, or take the rope, or stay silent, or run. The ending is decided by what you can prove, who stands with you, whether the evidence you took from the well survived the night, and how many people died on the way. The law itself is not necessarily on your side.',
+    'Evidence kept in an unsafe place can be stolen the night before. Allies are earned in the days before: people only stand with someone they trust.'] },
   { id: 'death', title: 'Danger and death', body: [
     'Death is permanent. People can die in this story, and so can you. Evidence you collected from someone survives them; evidence you did not collect does not.',
     'No child is ever harmed. Wrong accusations, though, have consequences: if you name the wrong person and the village believes you, you will live with it.'] },

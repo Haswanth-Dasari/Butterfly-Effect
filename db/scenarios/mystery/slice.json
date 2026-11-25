@@ -5,7 +5,7 @@
   "tagline": "Nobody burns a village. A village burns itself, one whisper at a time.",
   "genre": "Mystery",
   "protagonist_id": 11,
-  "slice_end_day": 8,
+  "slice_end_day": 12,
   "start_state": {
    "coins": 6,
    "mood": "curious",
@@ -347,6 +347,78 @@
     "mask": 1,
     "murder": 1
    }
+  },
+  {
+   "key": "C08h",
+   "title": "Hesper's finding",
+   "kind": "testimony",
+   "day": 9,
+   "journal": "Hesper examined Tobin's body: a single blow above the ear, and not a trace of soot in his lungs. He was dead before the fire reached him.",
+   "links": {
+    "murder": 1
+   }
+  },
+  {
+   "key": "C19",
+   "title": "Maren's confession",
+   "kind": "testimony",
+   "day": 9,
+   "journal": "Maren says Old Wick came to her door at midnight on the night of the fire, smelling of smoke, and told her to say he had been at the well all night. He has owned her for nine years, over her husband's death.",
+   "links": {
+    "meeting": 2,
+    "master": 1
+   }
+  },
+  {
+   "key": "C24",
+   "title": "Pike's Eskdale file",
+   "kind": "document",
+   "day": 9,
+   "journal": "Eskdale burned seven autumns ago, Harrowmere eleven. In each, a drifter was hanged for the fire, and the village's old well-keeper gave evidence and then left for 'a sister's house'. The name in the file is Edric Wick.",
+   "links": {
+    "master": 2
+   }
+  },
+  {
+   "key": "C18",
+   "title": "The man in the millrace",
+   "kind": "observation",
+   "day": 10,
+   "journal": "The man who pushed you into the millrace smelled of horse and wore a drover's boots. A hooded figure, and a grey horse.",
+   "links": {
+    "master": 1
+   }
+  },
+  {
+   "key": "C22",
+   "title": "The Founding Deed",
+   "kind": "physical",
+   "day": 10,
+   "journal": "The second copy of the Founding Deed, walled into the well-house since 1612. It says the commons cannot be sold without the seal of the whole Moot.",
+   "links": {
+    "motive": 2
+   }
+  },
+  {
+   "key": "C27",
+   "title": "The Veyne letters",
+   "kind": "document",
+   "day": 10,
+   "journal": "Letters from the Veyne Company to 'E.W.', with the Reeve's own seal on three of them. They name the canal, the commons, and a fee for clearing the village.",
+   "links": {
+    "master": 2,
+    "means": 1
+   }
+  },
+  {
+   "key": "C23",
+   "title": "The Harrowmere page",
+   "kind": "document",
+   "day": 10,
+   "journal": "A page in walnut ink: 'Harrowmere. Emmet, journeyman. Hanged.' Your father's name, in the hand of the man who raised you.",
+   "links": {
+    "master": 1
+   }
   }
  ],
  "days": [
@@ -397,6 +469,30 @@
    "title": "Day 8 · The Confession",
    "intro": "The village wakes to news. Something happened in the night, and by breakfast everyone has already decided what it means.",
    "outro": "By dusk Alderbrook has made up its mind about what happened. You are not sure that you agree with it, and you have the feeling you are the only one."
+  },
+  {
+   "day": 9,
+   "title": "Day 9 · The baker's confession",
+   "intro": "The relief of the confession has curdled. People look at each other a little too long. In three days the Reeve rides in, and somebody has to be ready for him.",
+   "outro": "You sleep, or you do not. Whatever you built today, the night will test it."
+  },
+  {
+   "day": 10,
+   "title": "Day 10 · The well",
+   "intro": "There is one place in Alderbrook that has never been questioned, because everyone drinks from it. If its keeper knows what the village does not, the answer is under his feet.",
+   "outro": "Wick has not come to the well all day. Somewhere in the dusk you can feel him deciding something."
+  },
+  {
+   "day": 11,
+   "title": "Day 11 · The old man's offer",
+   "intro": "Tomorrow the Reeve arrives. Tonight, everything you have will be tested, and so will everyone who stands with you.",
+   "outro": "Midnight. Somewhere in the dark, someone who is not afraid of you is walking toward the Hollis gate."
+  },
+  {
+   "day": 12,
+   "title": "Day 12 · The Moot",
+   "intro": "The commons is full. A rope hangs from the old oak. You have been here before, in a dream, and now you are awake.",
+   "outro": "The Moot has spoken."
   }
  ],
  "day_events": [
@@ -412,7 +508,8 @@
       "actor": 1,
       "visibility": "private",
       "kind": "wick_plan",
-      "text": "Old Wick watches the Hollis house from the well, and counts the days to the Reeve."
+      "text": "Old Wick watches the Hollis house from the well, and counts the days to the Reeve.",
+      "reckon": "From the first morning, Old Wick was watching the Hollis house, and counting the days to the Reeve."
      }
     }
    ]
@@ -435,10 +532,12 @@
       "target": 10,
       "visibility": "private",
       "kind": "pocket_key",
-      "text": "At the well, Old Wick lifts a mill key from the hook and slips it into his pocket. Only a child on the wall sees."
+      "text": "At the well, Old Wick lifts a mill key from the hook and slips it into his pocket. Only a child on the wall sees.",
+      "reckon": "You hung your key on the well hook to drink. Old Wick put it in his pocket. Only a child on the wall saw."
      }
     }
-   ]
+   ],
+   "reckon": "Old Wick had whispered to Maren that you were selling flour. Maren told Tobin. That is why Tobin shouted at you in the square."
   },
   {
    "day": 3,
@@ -462,10 +561,12 @@
       "actor": null,
       "visibility": "private",
       "kind": "tobin_dead",
-      "text": "Tobin Marsh lies dead in his own office. He died before the fire."
+      "text": "Tobin Marsh lies dead in his own office. He died before the fire.",
+      "reckon": "Tobin Marsh was struck dead in his own office at twenty to twelve. You were not there. Old Wick and Brand were."
      }
     }
-   ]
+   ],
+   "reckon": "At midnight Giles lit the grain shed, on a lie whispered through a shutter. Brand's oil did the rest."
   },
   {
    "day": 5,
@@ -517,6 +618,269 @@
      }
     }
    ]
+  },
+  {
+   "day": 9,
+   "visibility": "public",
+   "kind": "day9",
+   "text": "Day nine. The village is quiet in the way a house is quiet after a funeral. Hesper Brook sits on her step with her hands folded, watching the lane.",
+   "effects": [
+    {
+     "enter": 34
+    },
+    {
+     "event": {
+      "actor": null,
+      "visibility": "public",
+      "kind": "arrest",
+      "text": "Sergeant Pike has you taken from the Hollis gate in front of the whole lane. 'It is for your own good,' he says, and does not sound sure.",
+      "reckon": "Pike arrested you, because you had given him no reason to trust you."
+     },
+     "when": {
+      "state_lt": {
+       "key": "trust_pike",
+       "value": 15
+      }
+     }
+    },
+    {
+     "synthetic": {
+      "beat": "_arrest",
+      "option": "yes",
+      "cost": 0
+     },
+     "when": {
+      "state_lt": {
+       "key": "trust_pike",
+       "value": 15
+      }
+     }
+    },
+    {
+     "synthetic": {
+      "beat": "_arrestday",
+      "option": "a",
+      "cost": 1
+     },
+     "when": {
+      "state_lt": {
+       "key": "trust_pike",
+       "value": 15
+      }
+     }
+    },
+    {
+     "synthetic": {
+      "beat": "_arrestday",
+      "option": "b",
+      "cost": 1
+     },
+     "when": {
+      "state_lt": {
+       "key": "trust_pike",
+       "value": 15
+      }
+     }
+    },
+    {
+     "synthetic": {
+      "beat": "_arrestday",
+      "option": "c",
+      "cost": 1
+     },
+     "when": {
+      "state_lt": {
+       "key": "trust_pike",
+       "value": 15
+      }
+     }
+    },
+    {
+     "synthetic": {
+      "beat": "_maren",
+      "option": "breaks",
+      "cost": 0
+     },
+     "when": {
+      "state_gte": {
+       "key": "trust_maren",
+       "value": 55
+      }
+     }
+    },
+    {
+     "synthetic": {
+      "beat": "_pike",
+      "option": "file",
+      "cost": 0
+     },
+     "when": {
+      "state_gte": {
+       "key": "trust_pike",
+       "value": 30
+      }
+     }
+    }
+   ]
+  },
+  {
+   "day": 10,
+   "visibility": "hidden",
+   "effects": [
+    {
+     "event": {
+      "actor": null,
+      "visibility": "public",
+      "kind": "ambush",
+      "text": "You wake on the bank of the millrace, soaked to the bone, a bruise the size of a plate across your ribs. A hooded figure on a grey horse, you think. Corwen finds you at first light.",
+      "reckon": "Brand, Wick's hired hand, pushed you into the millrace on the night you walked home alone."
+     },
+     "when": {
+      "state_gte": {
+       "key": "ambush_pending",
+       "value": 1
+      }
+     }
+    },
+    {
+     "discover": "C18",
+     "when": {
+      "state_gte": {
+       "key": "ambush_pending",
+       "value": 1
+      }
+     }
+    },
+    {
+     "synthetic": {
+      "beat": "_ambush",
+      "option": "a",
+      "cost": 1
+     },
+     "when": {
+      "state_gte": {
+       "key": "ambush_pending",
+       "value": 1
+      }
+     }
+    },
+    {
+     "synthetic": {
+      "beat": "_ambush",
+      "option": "b",
+      "cost": 1
+     },
+     "when": {
+      "state_gte": {
+       "key": "ambush_pending",
+       "value": 1
+      }
+     }
+    },
+    {
+     "synthetic": {
+      "beat": "_help",
+      "option": "pike",
+      "cost": 0
+     },
+     "when": {
+      "state_gte": {
+       "key": "trust_pike",
+       "value": 35
+      }
+     }
+    },
+    {
+     "synthetic": {
+      "beat": "_help",
+      "option": "elspeth",
+      "cost": 0
+     },
+     "when": {
+      "state_gte": {
+       "key": "trust_elspeth",
+       "value": 45
+      }
+     }
+    },
+    {
+     "synthetic": {
+      "beat": "_help",
+      "option": "corwen",
+      "cost": 0
+     },
+     "when": {
+      "state_gte": {
+       "key": "trust_corwen",
+       "value": 25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "day": 12,
+   "visibility": "public",
+   "kind": "reeve_arrives",
+   "text": "The Reeve arrives at noon in a closed carriage, and the commons falls silent. Halloran Voss steps down in a good grey coat and looks at the oak, not at you.",
+   "effects": [
+    {
+     "enter": 35
+    },
+    {
+     "event": {
+      "actor": null,
+      "visibility": "public",
+      "kind": "ransack",
+      "text": "While you slept, the Hollis house was turned over from the cellar to the rafters. Whatever you hid there is gone.",
+      "reckon": "Brand ransacked the Hollis house in the night and took what you had hidden."
+     },
+     "when": {
+      "state_gte": {
+       "key": "hid_unsafe",
+       "value": 1
+      }
+     }
+    },
+    {
+     "entity": "player",
+     "set": {
+      "has_deed": 0
+     },
+     "when": {
+      "state_gte": {
+       "key": "hid_unsafe",
+       "value": 1
+      }
+     }
+    },
+    {
+     "entity": "player",
+     "set": {
+      "has_letters": 0
+     },
+     "when": {
+      "state_gte": {
+       "key": "hid_unsafe",
+       "value": 1
+      }
+     }
+    },
+    {
+     "event": {
+      "actor": null,
+      "visibility": "public",
+      "kind": "quiet_night",
+      "text": "A dog barked in the night outside Pike's lodging. By morning there were boot-prints under the window, and nothing missing."
+     },
+     "when": {
+      "state_gte": {
+       "key": "hid_safe",
+       "value": 1
+      }
+     }
+    }
+   ]
   }
  ],
  "beats": [
@@ -553,7 +917,8 @@
       }
      ],
      "react_actor": 1,
-     "react_line": "You have a kind face, lad."
+     "react_line": "You have a kind face, lad.",
+     "reckon": "You gave Old Wick a loaf. He took it as a test, and decided you were kind."
     },
     {
      "key": "listen",
@@ -571,7 +936,8 @@
       }
      ],
      "react_actor": 1,
-     "react_line": "Sit. Everyone owes the well a story."
+     "react_line": "Sit. Everyone owes the well a story.",
+     "reckon": "You sat and listened to Old Wick's story. He decided you were the sort who would."
     },
     {
      "key": "skip",
@@ -714,7 +1080,8 @@
       }
      ],
      "react_actor": 13,
-     "react_line": "Thanks. I will not forget this."
+     "react_line": "Thanks. I will not forget this.",
+     "reckon": "You gave Giles a coin for a lamp. He spent it on lamp oil."
     },
     {
      "key": "give_two",
@@ -748,7 +1115,8 @@
       }
      ],
      "react_actor": 13,
-     "react_line": "Two? You are a good brother."
+     "react_line": "Two? You are a good brother.",
+     "reckon": "You gave Giles two coins for a lamp. He spent them on lamp oil."
     },
     {
      "key": "refuse",
@@ -776,7 +1144,8 @@
       }
      ],
      "react_actor": 13,
-     "react_line": "Of course you cannot."
+     "react_line": "Of course you cannot.",
+     "reckon": "You refused Giles. Old Wick paid for the lamp oil himself. He always had a second way."
     }
    ],
    "focus": "Hollis"
@@ -1162,7 +1531,8 @@
         "read_page": 1
        }
       }
-     ]
+     ],
+     "reckon": "Tobin gave you page 41 and told you to show it to no one. He was already afraid."
     },
     {
      "key": "pocket",
@@ -1178,7 +1548,8 @@
         "read_page": 0
        }
       }
-     ]
+     ],
+     "reckon": "Tobin gave you page 41 and told you to show it to no one. He was already afraid."
     }
    ],
    "focus": "mill"
@@ -2880,6 +3251,1205 @@
      "react_line": "I did not write that note."
     }
    ]
+  },
+  {
+   "key": "d9_cell",
+   "day": 9,
+   "phase": "morning",
+   "title": "The cell",
+   "body": "The cell is the inn's cold storeroom, with a bolt on the outside and a smell of apples. Pike sits on a barrel across from you, very tired. 'Corwen tells me you have been walking round this village at night,' he says. 'I should like to know why.'",
+   "cost": false,
+   "max_picks": 1,
+   "requires": [
+    "_arrest:yes"
+   ],
+   "forbids": [],
+   "focus": "inn",
+   "resolves": false,
+   "options": [
+    {
+     "key": "tell_all",
+     "label": "Tell him everything you have found",
+     "result": "It takes an hour. Pike does not interrupt once. At the end he is silent for a long time. 'You should have told me on the first day,' he says. 'I might have hanged you. I would have been wrong.' He slides a folded paper across the barrel. 'I have a file of my own.' Eskdale, seven autumns ago. Harrowmere, eleven. In each, a drifter hanged for a fire, and an old well-keeper who gave evidence and then left for 'a sister's house'. His finger rests on a name: Edric Wick.",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "trust_pike": 35
+       }
+      },
+      {
+       "entity": "player",
+       "set": {
+        "told_pike_all": 1
+       }
+      },
+      {
+       "discover": "C24"
+      }
+     ],
+     "react_actor": 32,
+     "react_line": "You should have told me on the first day.",
+     "reckon": "In a cell, you finally told Pike everything. It was the first time anyone in Alderbrook believed you."
+    },
+    {
+     "key": "nothing",
+     "label": "Say nothing",
+     "result": "You look at the wall. Pike sighs. 'Then we are both wasting a day.' He unbolts the door anyway, after a while, and does not meet your eye.",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "trust_pike": -5
+       }
+      }
+     ],
+     "react_actor": 32,
+     "react_line": "Then we are both wasting a day."
+    }
+   ]
+  },
+  {
+   "key": "d9_maren",
+   "day": 9,
+   "phase": "day",
+   "title": "Maren breaks",
+   "body": "Maren is waiting in the dark bakery. She has been crying for a day and a night, and she smells of flour and fear. 'I have to tell you,' she says. 'Before I lose my nerve.'",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [
+    "_maren:breaks"
+   ],
+   "forbids": [],
+   "focus": "bakery",
+   "resolves": false,
+   "options": [
+    {
+     "key": "listen",
+     "label": "Sit down and let her tell it",
+     "result": "She tells it in a flat voice, like a woman reading her own sentence. Nine years ago her husband died in the bakehouse, because of a flue she should have had swept. Old Wick signed the inquest that called it an accident. 'He never asked for a thing,' she says. 'Not until this year.' He told her to keep you close, for your own good. And on the night of the fire he came to her door at midnight, smelling of smoke, and told her to say he had been at the well all night. 'I thought he was protecting you,' she whispers. 'God forgive me, I thought he was protecting you.'",
+     "effects": [
+      {
+       "discover": "C19"
+      },
+      {
+       "entity": "player",
+       "set": {
+        "maren_broke": 1
+       }
+      },
+      {
+       "entity": "player",
+       "add": {
+        "trust_maren": 10
+       }
+      }
+     ],
+     "react_actor": 2,
+     "react_line": "God forgive me, I thought he was protecting you.",
+     "reckon": "Maren told you the truth: Wick had owned her for nine years."
+    }
+   ]
+  },
+  {
+   "key": "d9_protect_maren",
+   "day": 9,
+   "phase": "day",
+   "title": "Watch over Maren",
+   "body": "Maren has said what she said. Now she is the most dangerous person in Alderbrook, to one man, and she is sitting alone in a bakery with the door unlocked.",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [
+    "d9_maren"
+   ],
+   "forbids": [],
+   "focus": "bakery",
+   "resolves": false,
+   "options": [
+    {
+     "key": "watch",
+     "label": "Sit up with her tonight",
+     "result": "You sit up in the bakery with a rolling pin across your knees and Maren asleep in the chair. Every sound outside is a footstep.",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "trust_maren": 10
+       }
+      },
+      {
+       "entity": "player",
+       "set": {
+        "protect_2": 9
+       }
+      }
+     ],
+     "react_actor": 2,
+     "react_line": "You are a good lad, Ro."
+    }
+   ]
+  },
+  {
+   "key": "d9_protect_giles",
+   "day": 9,
+   "phase": "day",
+   "title": "Watch over Giles",
+   "body": "Giles is still hiding, and still the easiest person in the valley to blame.",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [
+    "d6_giles"
+   ],
+   "forbids": [
+    "d6_giles:pike",
+    "_night7:giles"
+   ],
+   "focus": "Hartley",
+   "resolves": false,
+   "options": [
+    {
+     "key": "watch",
+     "label": "Sleep in the hayloft beside him",
+     "result": "You lie awake in the dark listening to Giles breathe.",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "trust_giles": 10
+       }
+      },
+      {
+       "entity": "player",
+       "set": {
+        "protect_13": 9
+       }
+      }
+     ],
+     "react_actor": 13,
+     "react_line": "Thanks, Ro."
+    }
+   ]
+  },
+  {
+   "key": "d9_protect_ines",
+   "day": 9,
+   "phase": "day",
+   "title": "Watch over Ines",
+   "body": "Ines has been jumpy since the mob. She jumps at her own shadow now, and that is no way to live.",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [],
+   "forbids": [
+    "_night7:ines"
+   ],
+   "focus": "inn",
+   "resolves": false,
+   "options": [
+    {
+     "key": "watch",
+     "label": "Sit up in the inn tonight",
+     "result": "You take the chair by the cellar door and a poker, and do not close your eyes.",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "trust_ines": 10
+       }
+      },
+      {
+       "entity": "player",
+       "set": {
+        "protect_8": 9
+       }
+      }
+     ],
+     "react_actor": 8,
+     "react_line": "You do not have to do this."
+    }
+   ]
+  },
+  {
+   "key": "d9_hesper",
+   "day": 9,
+   "phase": "day",
+   "title": "Hesper's step",
+   "body": "Hesper Brook, the healer, catches your sleeve in the lane. 'Come to my house,' she says. 'I have something I ought to have said days ago.'",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [],
+   "forbids": [],
+   "focus": "market",
+   "resolves": false,
+   "options": [
+    {
+     "key": "listen",
+     "label": "Go with her",
+     "result": "Hesper's kitchen smells of herbs and vinegar. 'I looked at him properly,' she says. 'A single blow above the ear. And his lungs, Rowan: not a trace of soot. He was dead before the fire reached him. I told Pike. He said it did not change who had been in the mill.' She grips your wrist. 'Somebody ought to say it out loud.'",
+     "effects": [
+      {
+       "discover": "C08h"
+      },
+      {
+       "entity": "player",
+       "set": {
+        "asked_hesper": 1
+       }
+      }
+     ],
+     "react_actor": 34,
+     "react_line": "He was dead before the fire, lad."
+    },
+    {
+     "key": "decline",
+     "label": "Thank her and walk on",
+     "result": "She watches you go with the patient look of a woman who has been ignored before.",
+     "effects": []
+    }
+   ]
+  },
+  {
+   "key": "d9_pike_file",
+   "day": 9,
+   "phase": "day",
+   "title": "Pike's file",
+   "body": "Pike has been waiting for you with a cup gone cold. 'I have something to show you,' he says. 'I did not want to until I was sure you were not lying.'",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [
+    "_pike:file"
+   ],
+   "forbids": [
+    "_arrest:yes"
+   ],
+   "focus": "inn",
+   "resolves": false,
+   "options": [
+    {
+     "key": "read",
+     "label": "Read the file",
+     "result": "A thin file, tied with string. Eskdale burned seven autumns ago. Harrowmere, eleven. In each, a drifter was hanged for the fire. In each, the village's old well-keeper gave evidence at the trial, and in each the well-keeper left, afterwards, for 'a sister's house.' Pike's finger rests on a name. 'Edric Wick,' he says. 'He had another name in those days.'",
+     "effects": [
+      {
+       "discover": "C24"
+      },
+      {
+       "entity": "player",
+       "add": {
+        "trust_pike": 10
+       }
+      }
+     ],
+     "react_actor": 32,
+     "react_line": "I have been trying to prove it for years.",
+     "reckon": "Pike had been tracing Wick's autumns for years."
+    }
+   ]
+  },
+  {
+   "key": "d9_night",
+   "day": 9,
+   "phase": "night",
+   "title": "The walk home",
+   "body": "The lane is black and the millrace roars at the end of the path. Corwen is hovering by the inn door, eager and awkward. 'I could walk you,' he says. 'If you wanted.'",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [],
+   "forbids": [],
+   "focus": "Hollis",
+   "resolves": false,
+   "options": [
+    {
+     "key": "alone",
+     "label": "Walk home alone",
+     "result": "The lane is black. The millrace roars. You hear nothing behind you, and that is worse.",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "danger": 5
+       }
+      },
+      {
+       "entity": "player",
+       "set": {
+        "ambush_pending": 1
+       },
+       "when": {
+        "state_gte": {
+         "key": "danger",
+         "value": 45
+        }
+       }
+      }
+     ]
+    },
+    {
+     "key": "escort",
+     "label": "Let Corwen walk you",
+     "result": "Corwen walks you home in miserable silence, one hand on his cudgel. At the gate he says, very fast, 'I do not think you did it, you know,' and runs.",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "trust_corwen": 15
+       }
+      },
+      {
+       "entity": "player",
+       "add": {
+        "danger": -5
+       }
+      }
+     ],
+     "react_actor": 33,
+     "react_line": "I do not think you did it, you know."
+    },
+    {
+     "key": "stay",
+     "label": "Sleep at the inn",
+     "result": "You sleep on a bench in the inn kitchen with Ines's poker beside you.",
+     "effects": []
+    }
+   ]
+  },
+  {
+   "key": "d10_descend_pike",
+   "day": 10,
+   "phase": "night",
+   "title": "Down the well",
+   "body": "The Sergeant arrives at dusk with a coil of good rope and a lantern, and Corwen in tow. 'I have never been down a well,' he says. 'I am told it is not much worse than a courtroom.' They tie the rope to the well-house post. The shaft breathes cold.",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [
+    "_help:pike"
+   ],
+   "forbids": [],
+   "focus": "well",
+   "resolves": false,
+   "options": [
+    {
+     "key": "down",
+     "label": "Go down",
+     "result": "You go down in the dark. The stones are slick and cold, and forty feet down, behind a loose stone the width of a door, there is a dry niche that smells of old paper. Your lantern shows a rolled parchment, a stack of letters, a thick ledger, and a row of small objects laid out like relics.",
+     "effects": [
+      {
+       "discover": "C22"
+      },
+      {
+       "discover": "C27"
+      },
+      {
+       "discover": "C23"
+      },
+      {
+       "entity": "player",
+       "set": {
+        "saw_cache": 1
+       }
+      },
+      {
+       "synthetic": {
+        "beat": "_cache",
+        "option": "seen",
+        "cost": 0
+       }
+      },
+      {
+       "entity": "player",
+       "add": {
+        "danger": 20
+       }
+      }
+     ],
+     "react_actor": 32,
+     "react_line": "Hold the rope, Corwen."
+    }
+   ]
+  },
+  {
+   "key": "d10_descend_elspeth",
+   "day": 10,
+   "phase": "night",
+   "title": "Down the well",
+   "body": "Elspeth holds the rope with both hands and white knuckles. 'If you fall I will never forgive you,' she says. 'Go on.' The shaft breathes cold.",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [
+    "_help:elspeth"
+   ],
+   "forbids": [
+    "_help:pike"
+   ],
+   "focus": "well",
+   "resolves": false,
+   "options": [
+    {
+     "key": "down",
+     "label": "Go down",
+     "result": "You go down in the dark. The stones are slick and cold, and forty feet down, behind a loose stone the width of a door, there is a dry niche that smells of old paper. Your lantern shows a rolled parchment, a stack of letters, a thick ledger, and a row of small objects laid out like relics.",
+     "effects": [
+      {
+       "discover": "C22"
+      },
+      {
+       "discover": "C27"
+      },
+      {
+       "discover": "C23"
+      },
+      {
+       "entity": "player",
+       "set": {
+        "saw_cache": 1
+       }
+      },
+      {
+       "synthetic": {
+        "beat": "_cache",
+        "option": "seen",
+        "cost": 0
+       }
+      },
+      {
+       "entity": "player",
+       "add": {
+        "danger": 20
+       }
+      }
+     ],
+     "react_actor": 3,
+     "react_line": "Go on."
+    }
+   ]
+  },
+  {
+   "key": "d10_descend_corwen",
+   "day": 10,
+   "phase": "night",
+   "title": "Down the well",
+   "body": "Corwen holds the rope and prays under his breath. It is not the best rope in the world. It is the only one you have.",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [
+    "_help:corwen"
+   ],
+   "forbids": [
+    "_help:pike",
+    "_help:elspeth"
+   ],
+   "focus": "well",
+   "resolves": false,
+   "options": [
+    {
+     "key": "down",
+     "label": "Go down",
+     "result": "You go down in the dark. The stones are slick and cold, and forty feet down, behind a loose stone the width of a door, there is a dry niche that smells of old paper. Your lantern shows a rolled parchment, a stack of letters, a thick ledger, and a row of small objects laid out like relics.",
+     "effects": [
+      {
+       "discover": "C22"
+      },
+      {
+       "discover": "C27"
+      },
+      {
+       "discover": "C23"
+      },
+      {
+       "entity": "player",
+       "set": {
+        "saw_cache": 1
+       }
+      },
+      {
+       "synthetic": {
+        "beat": "_cache",
+        "option": "seen",
+        "cost": 0
+       }
+      },
+      {
+       "entity": "player",
+       "add": {
+        "danger": 25
+       }
+      }
+     ],
+     "react_actor": 33,
+     "react_line": "Please do not fall."
+    }
+   ]
+  },
+  {
+   "key": "d10_descend_alone",
+   "day": 10,
+   "phase": "night",
+   "title": "Down the well",
+   "body": "There is no one you trust enough to hold the rope. You tie it to the well-house post yourself, and go down, and every creak is a cut.",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [],
+   "forbids": [
+    "_help:pike",
+    "_help:elspeth",
+    "_help:corwen"
+   ],
+   "focus": "well",
+   "resolves": false,
+   "options": [
+    {
+     "key": "down",
+     "label": "Go down alone",
+     "result": "You go down in the dark. The stones are slick and cold, and forty feet down, behind a loose stone the width of a door, there is a dry niche that smells of old paper. Your lantern shows a rolled parchment, a stack of letters, a thick ledger, and a row of small objects laid out like relics.",
+     "effects": [
+      {
+       "discover": "C22"
+      },
+      {
+       "discover": "C27"
+      },
+      {
+       "discover": "C23"
+      },
+      {
+       "entity": "player",
+       "set": {
+        "saw_cache": 1
+       }
+      },
+      {
+       "synthetic": {
+        "beat": "_cache",
+        "option": "seen",
+        "cost": 0
+       }
+      },
+      {
+       "entity": "player",
+       "add": {
+        "danger": 35
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "d10_cache",
+   "day": 10,
+   "phase": "night",
+   "title": "What the well was keeping",
+   "body": "On the shelf is the second copy of the Founding Deed, rolled and sealed, in the wall of the well-house since 1612. Beside it, a stack of letters on good paper, signed 'V.' for the Veyne Company, addressed to 'E.W.', and on three of them, in red wax, the seal of the Reeve himself. They name the canal, the commons, and a fee for clearing the village.\n\nThere is a thick ledger in walnut ink with a page for every villager. Yours is near the front, dated eleven years ago: 'Rowan. Emmet's boy, of Harrowmere. Place with the Hollises. Kind. Stubborn. Will not run. Will not be believed.' Beside it, a page headed Harrowmere: 'Emmet, journeyman. Hanged.'\n\nAnd on the lowest shelf, in a row, like the stations of a pilgrimage: a carved flour-scoop that you know. A drover's belt buckle. And a loaf of bread wrapped in cloth, with a bite taken out of it, and a tag in the hand that taught you your letters: 'Rowan. First gift. Kind.'",
+   "cost": false,
+   "max_picks": 1,
+   "requires": [
+    "_cache:seen"
+   ],
+   "forbids": [],
+   "focus": "well",
+   "resolves": false,
+   "options": [
+    {
+     "key": "take_all",
+     "label": "Take the Deed, the letters and the loaf",
+     "result": "You take everything you can carry, and leave the ledger because you cannot. Your hands are shaking so badly you nearly drop the lantern. Your father did not burn Harrowmere. Somebody built a rope for him, and you spent eleven years believing it was his.",
+     "effects": [
+      {
+       "entity": "player",
+       "set": {
+        "has_deed": 1,
+        "has_letters": 1,
+        "took_evidence": 1
+       }
+      },
+      {
+       "entity": "player",
+       "add": {
+        "danger": 25
+       }
+      }
+     ],
+     "reckon": "Below the well, in a dry niche, Old Wick kept everything: the Deed, the Company's letters, a page for every villager, and a loaf with a bite out of it, tagged 'Rowan. First gift. Kind.'"
+    },
+    {
+     "key": "memorise",
+     "label": "Read every line twice, and put it all back",
+     "result": "You read every line twice and put every page back exactly as you found it. It is the hardest thing you have ever done. You will have to find another way to make anyone believe you.",
+     "effects": [],
+     "reckon": "Below the well, in a dry niche, Old Wick kept everything: the Deed, the Company's letters, a page for every villager, and a loaf with a bite out of it, tagged 'Rowan. First gift. Kind.'"
+    }
+   ]
+  },
+  {
+   "key": "d10_pike_trust",
+   "day": 10,
+   "phase": "day",
+   "title": "Tell Pike",
+   "body": "You are carrying something that could hang a Reeve. It would be good to have somebody to carry it with.",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [
+    "_cache:seen"
+   ],
+   "forbids": [],
+   "focus": "inn",
+   "resolves": false,
+   "options": [
+    {
+     "key": "share",
+     "label": "Tell Pike what is in the well",
+     "result": "Pike listens, standing, with his hat in his hands. When you finish he says nothing for a while. 'The Reeve's seal,' he says at last. 'I have worked under that seal for nineteen years.' He puts his hat on. 'Where do you want me tomorrow?'",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "trust_pike": 25
+       }
+      },
+      {
+       "entity": "player",
+       "set": {
+        "pike_ally": 1
+       }
+      }
+     ],
+     "react_actor": 32,
+     "react_line": "Where do you want me tomorrow?"
+    },
+    {
+     "key": "hold",
+     "label": "Keep it to yourself until the Moot",
+     "result": "You say nothing. The knowledge sits in your chest like a stone.",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "danger": -5
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "d11_wick",
+   "day": 11,
+   "phase": "morning",
+   "title": "The old man's offer",
+   "body": "Old Wick is waiting at the Hollis gate, on the step, with his bandage off and his hands folded. He does not look old this morning. He looks like a man who has finished a long piece of work. 'I know what you know, lad,' he says. 'I have known since before you did.'\n\nHe is not angry. He is delighted.\n\n'Here is the secret of every village I have ever buried, Rowan. Nobody burns a village. A village burns itself, one whisper at a time. I only ever carry the matches. And the stranger. There is always a stranger: someone the whole room can look at while I take the purse. Your father did not say a word at the rope. I admired that. Do try to be louder.'\n\n'I could use a man like you,' he says. 'A man who can live in a village for twenty years and be loved. I will teach you everything. The boy Giles will vanish from this story. Your father's name will be cleaned in whatever court you like. All you have to do is carry on my work.'",
+   "cost": false,
+   "max_picks": 1,
+   "requires": [],
+   "forbids": [],
+   "focus": "well",
+   "resolves": false,
+   "options": [
+    {
+     "key": "refuse",
+     "label": "Refuse. Tell him you are going to hang him",
+     "result": "He smiles, very slightly. 'Of course you are,' he says. 'You are his son.' He gets up with a small grunt and walks away across the lane, and you realise you are shaking so badly you have to sit down.",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "trust_wick": -20
+       }
+      },
+      {
+       "entity": "player",
+       "add": {
+        "danger": 20
+       }
+      }
+     ],
+     "react_actor": 1,
+     "react_line": "You are his son.",
+     "reckon": "Wick offered you his life's work, and a clean name for your father. You said no."
+    },
+    {
+     "key": "accept",
+     "label": "Accept his offer",
+     "result": "'Good lad,' he says, and lays his hand on your shoulder, and it is only afterwards that you understand which of you has been taught. A year later you are the kind old man at another well, in another valley, and a stranger arrives with a burned past and a kind face.",
+     "effects": [
+      {
+       "entity": "player",
+       "set": {
+        "heir": 1
+       }
+      }
+     ],
+     "react_actor": 1,
+     "react_line": "Good lad.",
+     "reckon": "Wick offered you his life's work, and a clean name for your father. You said yes."
+    },
+    {
+     "key": "stall",
+     "label": "Say you need until tomorrow",
+     "result": "'Of course,' he says. 'Tomorrow is the Moot. I think you will find it easier to think by then.' He walks away without hurrying.",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "danger": 10
+       }
+      }
+     ],
+     "react_actor": 1,
+     "react_line": "Tomorrow, then."
+    }
+   ]
+  },
+  {
+   "key": "d11_hide",
+   "day": 11,
+   "phase": "day",
+   "title": "Where to keep it",
+   "body": "Tomorrow, whatever you have, you will have to put on a table in front of a Reeve who may already belong to him. It cannot stay where it is tonight.",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [],
+   "forbids": [],
+   "focus": "Hollis",
+   "resolves": false,
+   "options": [
+    {
+     "key": "with_pike",
+     "label": "Give it to Pike to lock away",
+     "result": "Pike takes the bundle without a word and locks it in the box under his bed, with his sword across it.",
+     "effects": [
+      {
+       "entity": "player",
+       "set": {
+        "hid_safe": 1
+       }
+      },
+      {
+       "entity": "player",
+       "add": {
+        "trust_pike": 5
+       }
+      }
+     ],
+     "react_actor": 32,
+     "react_line": "It will be here in the morning."
+    },
+    {
+     "key": "with_elspeth",
+     "label": "Give it to Elspeth",
+     "result": "Elspeth tucks it under her mattress and sits on the bed with her arms crossed, daring anyone to look.",
+     "effects": [
+      {
+       "entity": "player",
+       "set": {
+        "hid_safe": 1
+       }
+      },
+      {
+       "entity": "player",
+       "add": {
+        "trust_elspeth": 5
+       }
+      }
+     ],
+     "react_actor": 3,
+     "react_line": "They will have to come through me."
+    },
+    {
+     "key": "in_the_house",
+     "label": "Hide it under the loose board in your room",
+     "result": "It is the first place anyone would look, and you know it, and you do it anyway.",
+     "effects": [
+      {
+       "entity": "player",
+       "set": {
+        "hid_unsafe": 1
+       }
+      }
+     ]
+    },
+    {
+     "key": "on_you",
+     "label": "Keep it against your ribs under your coat",
+     "result": "If anyone wants it, they will have to take it from you.",
+     "effects": [
+      {
+       "entity": "player",
+       "set": {
+        "hid_safe": 1
+       },
+       "when": {
+        "state_lt": {
+         "key": "danger",
+         "value": 50
+        }
+       }
+      },
+      {
+       "entity": "player",
+       "set": {
+        "hid_unsafe": 1
+       },
+       "when": {
+        "state_gte": {
+         "key": "danger",
+         "value": 50
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "d11_rally_thorn",
+   "day": 11,
+   "phase": "day",
+   "title": "Garth Thorn",
+   "body": "Garth Thorn is a loud man with a good heart buried somewhere under the grain prices. If he stands up tomorrow, others will.",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [],
+   "forbids": [],
+   "focus": "Thorn",
+   "resolves": false,
+   "options": [
+    {
+     "key": "ask",
+     "label": "Ask him to stand with you",
+     "result": "He hears you out in the yard of Thorn Farm with his arms folded. He does not say he is with you. He does not say he is against you. 'I will be there,' he says.",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "allies": 1
+       },
+       "when": {
+        "state_gte": {
+         "key": "trust_thorn",
+         "value": 10
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "d11_rally_hesper",
+   "day": 11,
+   "phase": "day",
+   "title": "Hesper",
+   "body": "Hesper Brook has been waiting a week for somebody to ask.",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [],
+   "forbids": [
+    "_night9:hesper"
+   ],
+   "focus": "market",
+   "resolves": false,
+   "options": [
+    {
+     "key": "ask",
+     "label": "Ask her to speak at the Moot",
+     "result": "Hesper puts down her knitting. 'I will say what I found,' she says. 'Out loud. In front of him.'",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "allies": 1
+       },
+       "when": {
+        "state_gte": {
+         "key": "asked_hesper",
+         "value": 1
+        }
+       }
+      }
+     ],
+     "react_actor": 34,
+     "react_line": "Out loud. In front of him."
+    }
+   ]
+  },
+  {
+   "key": "d11_rally_elspeth",
+   "day": 11,
+   "phase": "day",
+   "title": "Elspeth",
+   "body": "Elspeth has not forgotten the day she was led out of the bakery. She has not forgotten who showed Pike the page, either.",
+   "cost": true,
+   "max_picks": 1,
+   "requires": [],
+   "forbids": [],
+   "focus": "bakery",
+   "resolves": false,
+   "options": [
+    {
+     "key": "ask",
+     "label": "Ask her to stand with you",
+     "result": "She looks at you for a long moment. 'If I have to stand alone,' she says, 'I will.'",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "allies": 1
+       },
+       "when": {
+        "state_gte": {
+         "key": "trust_elspeth",
+         "value": 40
+        }
+       }
+      }
+     ],
+     "react_actor": 3,
+     "react_line": "If I have to stand alone, I will."
+    }
+   ]
+  },
+  {
+   "key": "d12_reeve",
+   "day": 12,
+   "phase": "morning",
+   "title": "The charge",
+   "body": "Reeve Halloran Voss reads the charge in a voice like a well-oiled hinge. Arson. Murder. Rowan Hollis, called Ash, the arsonist's son. 'The Moot will hear what the accused has to say,' he says, 'though the law does not require it.' He sits. The rope hangs from the oak.",
+   "cost": false,
+   "max_picks": 1,
+   "requires": [],
+   "forbids": [],
+   "focus": "market",
+   "resolves": false,
+   "options": [
+    {
+     "key": "calm",
+     "label": "Stand. Let your voice shake, and then not",
+     "result": "You stand. Your voice shakes, and then it does not. Somewhere in the crowd, Maren's chair scrapes.",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "suspicion": -5
+       }
+      }
+     ]
+    },
+    {
+     "key": "angry",
+     "label": "Shout that it is a lie",
+     "result": "You shout, and hear yourself shouting, and see it land badly.",
+     "effects": [
+      {
+       "entity": "player",
+       "add": {
+        "suspicion": 10
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "d12_present",
+   "day": 12,
+   "phase": "day",
+   "title": "Press your case",
+   "body": "You have time to press three questions before the Reeve loses patience. Choose the ones you can prove. A question you cannot answer will be laughed at, and the Reeve will remember.",
+   "cost": false,
+   "max_picks": 3,
+   "requires": [
+    "d12_reeve"
+   ],
+   "forbids": [],
+   "focus": "market",
+   "resolves": false,
+   "options": [
+    {
+     "key": "motive",
+     "label": "Press: Motive (why anyone would kill Tobin)",
+     "result": "You ask why anyone would kill Tobin, and have nothing to lay on the table. The Reeve smiles. 'Debts,' he says, and nobody argues.",
+     "effects": [
+      {
+       "entity": "player",
+       "set": {
+        "pressed_motive": 1
+       }
+      }
+     ],
+     "variants": {
+      "0": "You ask why anyone would kill Tobin, and have nothing to lay on the table. The Reeve smiles. 'Debts,' he says, and nobody argues.",
+      "1": "You hint at a deed and a canal. Somebody laughs.",
+      "2": "You lay out the survey and the cut strongbox. Some of the commons lean in. 'Circumstantial,' says the Reeve.",
+      "3": "You unroll the second copy of the Founding Deed on the Moot's own table and read the clause that no Reeve can sell the commons. The silence is like a held breath."
+     }
+    },
+    {
+     "key": "means",
+     "label": "Press: Means (who had the hand to do it)",
+     "result": "You ask who had the hand, and cannot say. The Reeve examines his fingernails.",
+     "effects": [
+      {
+       "entity": "player",
+       "set": {
+        "pressed_means": 1
+       }
+      }
+     ],
+     "variants": {
+      "0": "You ask who had the hand, and cannot say. The Reeve examines his fingernails.",
+      "1": "You mention a seal. Nobody has seen it.",
+      "2": "You show the packet's seal, and the 'E.' on page 41. 'A letter,' says the Reeve. 'Anyone has a letter.'",
+      "3": "You put the well-bucket seal, the packets and Tobin's own tally book side by side. 'E.', in Tobin's hand, is Edric. Nobody can look away."
+     }
+    },
+    {
+     "key": "meeting",
+     "label": "Press: Meeting (who met Tobin that night)",
+     "result": "You ask who met Tobin that night, and have no witness to call. The crowd shifts.",
+     "effects": [
+      {
+       "entity": "player",
+       "set": {
+        "pressed_meeting": 1
+       }
+      }
+     ],
+     "variants": {
+      "0": "You ask who met Tobin that night, and have no witness to call. The crowd shifts.",
+      "1": "You say the lantern was dark. 'The oil ran out,' says a voice. It is Wick's.",
+      "2": "Lily speaks, very small, and some of the commons hear her. 'A child,' says the Reeve gently.",
+      "3": "Lily stands on the well wall and says it in a clear small voice, and the chandler reads out his book. A man with a full can of oil does not sit in the dark."
+     }
+    },
+    {
+     "key": "murder",
+     "label": "Press: Murder (how Tobin died)",
+     "result": "You say Tobin was dead before the fire, and cannot show it. 'He burned,' says the Reeve.",
+     "effects": [
+      {
+       "entity": "player",
+       "set": {
+        "pressed_murder": 1
+       }
+      }
+     ],
+     "variants": {
+      "0": "You say Tobin was dead before the fire, and cannot show it. 'He burned,' says the Reeve.",
+      "1": "You say there was a wound. Someone says fire does things.",
+      "2": "You show the stopped watch. 'Fires stop watches,' says the Reeve.",
+      "3": "Hesper stands. 'No soot in his lungs,' she says, flatly. 'He was dead before the fire.' The sound the crowd makes is not quite a word."
+     }
+    },
+    {
+     "key": "match",
+     "label": "Press: Match (who lit the fire)",
+     "result": "You ask who lit the fire, and the commons looks at you.",
+     "effects": [
+      {
+       "entity": "player",
+       "set": {
+        "pressed_match": 1
+       }
+      }
+     ],
+     "variants": {
+      "0": "You ask who lit the fire, and the commons looks at you.",
+      "1": "You say there were two hands. Nobody believes it.",
+      "2": "You show the cellar's oil. 'Arson,' says the Reeve. 'Which we have said.'",
+      "3": "Giles's can, the gallons in the cellar, the dry old voice behind the shutter. Two hands lit that fire, and one of them was a boy's lie."
+     }
+    },
+    {
+     "key": "mask",
+     "label": "Press: Mask (who built the frame around you)",
+     "result": "You say you were framed, and the Moot has heard that from every guilty man it ever tried.",
+     "effects": [
+      {
+       "entity": "player",
+       "set": {
+        "pressed_mask": 1
+       }
+      }
+     ],
+     "variants": {
+      "0": "You say you were framed, and the Moot has heard that from every guilty man it ever tried.",
+      "1": "You mention a key on a hook. 'You lost it,' says the Reeve.",
+      "2": "You show the window broken from inside, and the ink. 'Coincidence,' says the Reeve.",
+      "3": "The key on the well hook. The window broken from inside. The ink on the confession. You walk the Moot through the frame, and watch faces change."
+     }
+    },
+    {
+     "key": "master",
+     "label": "Press: Master (who is behind it all)",
+     "result": "You say there is someone behind it all, and cannot name the proof.",
+     "effects": [
+      {
+       "entity": "player",
+       "set": {
+        "pressed_master": 1
+       }
+      }
+     ],
+     "variants": {
+      "0": "You say there is someone behind it all, and cannot name the proof.",
+      "1": "You mention a company. The Reeve yawns.",
+      "2": "You show a file and a drover's boots. 'Rumour,' says the Reeve.",
+      "3": "You lay the Company's letters on the table and break the Reeve's own red seal in front of the commons. 'This is yours,' you say. Halloran Voss does not move."
+     }
+    }
+   ]
+  },
+  {
+   "key": "d12_verdict",
+   "day": 12,
+   "phase": "day",
+   "title": "Name your culprit",
+   "body": "The Reeve rises. 'Name your culprit, boy,' he says, 'or take the rope. The Moot will judge.' The commons holds its breath. Whatever you say now, you will have said it in front of everyone you have ever known.",
+   "cost": false,
+   "max_picks": 1,
+   "requires": [
+    "d12_present"
+   ],
+   "forbids": [],
+   "focus": "market",
+   "resolves": true,
+   "options": [
+    {
+     "key": "accuse_wick",
+     "label": "Name Old Wick",
+     "result": "You turn, and point across the commons at an old man in a clean coat with a bandage gone grey, and you say his name.",
+     "effects": []
+    },
+    {
+     "key": "accuse_maren",
+     "label": "Name Maren Dunn",
+     "result": "You point at the woman who fed you for ten years, and you say her name.",
+     "effects": []
+    },
+    {
+     "key": "accuse_giles",
+     "label": "Name Giles Hollis",
+     "result": "You say your foster-brother's name, and hear it fall into the silence like a stone.",
+     "effects": []
+    },
+    {
+     "key": "accuse_thorn",
+     "label": "Name Garth Thorn",
+     "result": "You point at the loud man who swore to see the mill burn.",
+     "effects": []
+    },
+    {
+     "key": "keep_silent",
+     "label": "Say nothing",
+     "result": "You look at the oak, and the rope, and the faces. You say nothing at all.",
+     "effects": []
+    },
+    {
+     "key": "flee",
+     "label": "Run",
+     "result": "You turn and run, and nobody stops you for a full three heartbeats.",
+     "effects": []
+    }
+   ]
   }
  ],
  "endings": [
@@ -2887,13 +4457,147 @@
    "key": "smoke",
    "title": "The Smoke Takes You",
    "flag": "dead",
-   "text": "You went back for one more thing. The roof came down. The last thing you see is the bell rope burning above you. In the morning, the village will say that Rowan Hollis died in the fire he set. You will not be there to say otherwise."
+   "text": "You went back for one more thing. The roof came down. The last thing you see is the bell rope burning above you. In the morning, the village will say that Rowan Hollis died in the fire he set. You will not be there to say otherwise.",
+   "priority": 0
   },
   {
    "key": "convenient_peace",
    "title": "Convenient Peace",
    "flag": "left_village",
-   "text": "You took the purse and walked north. The village was ready to forget, and so were you, for a while. A year later a canal opened through the valley of Alderbrook, and a man in a good coat came to read the Moot a notice. By then you were three villages away, and nobody ever asked you again who burned the mill. Somewhere in the back of your mind, you knew."
+   "text": "You took the purse and walked north. The village was ready to forget, and so were you, for a while. A year later a canal opened through the valley of Alderbrook, and a man in a good coat came to read the Moot a notice. By then you were three villages away, and nobody ever asked you again who burned the mill. Somewhere in the back of your mind, you knew.",
+   "priority": 0
+  },
+  {
+   "key": "village_remembers",
+   "title": "The Village Remembers",
+   "text": "Halloran Voss tries to leave the oak and finds Sergeant Pike's hand on his shoulder, and the whole commons between him and the road. The Founding Deed is read aloud in the Moot, in the village's own voice, and the commons cannot be sold. Old Wick sits down on the edge of the well with his bandage gone grey and says only, 'It was a good story, lad.' The Moot does not hang him: it sends him to the Crown in irons, with his own ledger round his neck. Your father's name is spoken at the oak, and then written, in the village's hand, over the one in the Reeve's book. You walk home with the loaf, and put it on the Hollis table, and somebody cuts it. The village remembers. So, now, do you.",
+   "flag": "end_village_remembers",
+   "priority": 100,
+   "verdict": "d12_verdict:accuse_wick",
+   "min_proven": 3,
+   "needs_clues": [
+    "C22",
+    "C27"
+   ],
+   "needs_state": {
+    "trust_pike": 40,
+    "allies": 2,
+    "has_deed": 1
+   },
+   "max_state": {
+    "deaths": 1
+   }
+  },
+  {
+   "key": "hard_truth",
+   "title": "The Hard Truth",
+   "text": "The truth comes out, and it costs. Wick is taken. The Deed is read. The Reeve is stripped of his seal. But you count the empty places in the commons, and there are too many of them. The village remembers, and it will go on remembering who was not there to stand.",
+   "flag": "end_hard_truth",
+   "priority": 90,
+   "verdict": "d12_verdict:accuse_wick",
+   "min_proven": 3,
+   "needs_clues": [
+    "C22",
+    "C27"
+   ],
+   "needs_state": {
+    "trust_pike": 40,
+    "has_deed": 1
+   },
+   "max_state": {}
+  },
+  {
+   "key": "ashes_and_law",
+   "title": "Ashes and Law",
+   "text": "Wick falls, and the Deed is read, and the commons holds for now. But the Reeve's seal is whole: you could not prove what you knew about him. He closes his book, bows to the Moot, and his carriage leaves the valley the next morning, bound for the next village. You are right, and he is free, and it is only a matter of time.",
+   "flag": "end_ashes_and_law",
+   "priority": 80,
+   "verdict": "d12_verdict:accuse_wick",
+   "min_proven": 2,
+   "needs_clues": [
+    "C22"
+   ],
+   "needs_state": {},
+   "max_state": {}
+  },
+  {
+   "key": "the_rope",
+   "title": "The Rope",
+   "text": "You name Old Wick. The Reeve smiles. 'On what proof?' You open your mouth, and the commons waits, and you have nothing they will believe. It is the quietest hanging Alderbrook has ever seen. At the last, as the rope tightens, you see Old Wick take the cup of water the Reeve offers him, and bow his head gratefully, and you understand what he was teaching you all along.",
+   "flag": "end_the_rope",
+   "priority": 70,
+   "verdict": "d12_verdict:accuse_wick",
+   "min_proven": 0,
+   "needs_clues": [],
+   "needs_state": {},
+   "max_state": {}
+  },
+  {
+   "key": "wrong_rope_maren",
+   "title": "The Wrong Rope",
+   "text": "You name Maren Dunn. The commons turns on her at once, with the terrible relief of people who have been given a culprit. They hang her at dusk. It is only later, when Elspeth finds the ledger Maren was too frightened to speak of, that anyone understands. By then Old Wick has bowed to the commons and gone home to his well.",
+   "flag": "end_wrong_rope_maren",
+   "priority": 60,
+   "verdict": "d12_verdict:accuse_maren",
+   "min_proven": 0,
+   "needs_clues": [],
+   "needs_state": {},
+   "max_state": {}
+  },
+  {
+   "key": "wrong_rope_giles",
+   "title": "The Wrong Rope",
+   "text": "You name Giles Hollis. They believe it at once, because he told it himself, once, in a hayloft. They hang a sixteen-year-old at dusk, and Bethan's voice follows you for the rest of your life. Old Wick comes to the funeral, and weeps, and everyone says how kind he is.",
+   "flag": "end_wrong_rope_giles",
+   "priority": 60,
+   "verdict": "d12_verdict:accuse_giles",
+   "min_proven": 0,
+   "needs_clues": [],
+   "needs_state": {},
+   "max_state": {}
+  },
+  {
+   "key": "wrong_rope_thorn",
+   "title": "The Wrong Rope",
+   "text": "You name Garth Thorn, a man who threatened a mill and meant it. He is hanged for a threat. You watch Old Wick bow his head at the end, in what looks very like sorrow.",
+   "flag": "end_wrong_rope_thorn",
+   "priority": 60,
+   "verdict": "d12_verdict:accuse_thorn",
+   "min_proven": 0,
+   "needs_clues": [],
+   "needs_state": {},
+   "max_state": {}
+  },
+  {
+   "key": "mercy",
+   "title": "Mercy",
+   "text": "You say nothing. The Reeve declares the matter closed, and the village exhales, and the commons is sold in the spring. Old Wick pours you a cup of water from his well. It is very good water. You drink it every day for the rest of your life, and every day you know.",
+   "flag": "end_mercy",
+   "priority": 50,
+   "verdict": "d12_verdict:keep_silent",
+   "min_proven": 0,
+   "needs_clues": [],
+   "needs_state": {},
+   "max_state": {}
+  },
+  {
+   "key": "flight",
+   "title": "Flight",
+   "text": "You run before the Moot. You are a mile down the north road when you hear the cheer go up behind you. It is the sound of a village deciding. Later a letter reaches you, in a hand you do not know. Someone was hanged in your place.",
+   "flag": "end_flight",
+   "priority": 40,
+   "verdict": "d12_verdict:flee",
+   "min_proven": 0,
+   "needs_clues": [],
+   "needs_state": {},
+   "max_state": {}
+  },
+  {
+   "key": "wicks_heir",
+   "title": "Wick's Heir",
+   "flag": "heir",
+   "priority": 0,
+   "text": "A year later you are the kind old man at another well, in another valley, with a bandage you do not need and a story about a river that changed its mind. You are good at it. That is the worst part. A stranger arrives at the edge of the village with a burned past and a kind face, and you pour them a cup of water, and you smile."
   }
  ],
  "rules": [
@@ -2993,7 +4697,16 @@
    "base": 0,
    "factors": {
     "pressed_maren": 5,
-    "saw_maren_ink": 0
+    "saw_maren_ink": 0,
+    "maren_broke": 6
+   }
+  },
+  {
+   "actor": 34,
+   "label": "Hesper",
+   "base": 0,
+   "factors": {
+    "asked_hesper": 3
    }
   }
  ],
@@ -3042,6 +4755,21 @@
         "value": 40
        }
       }
+     },
+     {
+      "entity": "player",
+      "add": {
+       "deaths": 1
+      }
+     },
+     {
+      "event": {
+       "actor": null,
+       "visibility": "private",
+       "kind": "wick_kills",
+       "text": "Ines is dead.",
+       "reckon": "Wick chose Ines, the night after you drew attention to what they knew, and left a note in walnut ink to close the case."
+      }
      }
     ],
     "13": [
@@ -3085,6 +4813,21 @@
        "option": "giles",
        "cost": 1
       }
+     },
+     {
+      "entity": "player",
+      "add": {
+       "deaths": 1
+      }
+     },
+     {
+      "event": {
+       "actor": null,
+       "visibility": "private",
+       "kind": "wick_kills",
+       "text": "Giles is dead.",
+       "reckon": "Wick chose Giles, the night after you drew attention to what they knew, and left a note in walnut ink to close the case."
+      }
      }
     ],
     "2": [
@@ -3122,6 +4865,21 @@
        "option": "maren",
        "cost": 1
       }
+     },
+     {
+      "entity": "player",
+      "add": {
+       "deaths": 1
+      }
+     },
+     {
+      "event": {
+       "actor": null,
+       "visibility": "private",
+       "kind": "wick_kills",
+       "text": "Maren is dead.",
+       "reckon": "Wick chose Maren, the night after you drew attention to what they knew, and left a note in walnut ink to close the case."
+      }
      }
     ],
     "0": [
@@ -3144,6 +4902,254 @@
        "beat": "_night7",
        "option": "you",
        "cost": 0
+      }
+     },
+     {
+      "event": {
+       "actor": null,
+       "visibility": "private",
+       "kind": "wick_frames",
+       "text": "Wick frames you.",
+       "reckon": "Everyone he might have killed was protected, so Wick planted a sworn statement against you instead."
+      }
+     }
+    ]
+   }
+  },
+  {
+   "after_day": 9,
+   "outcomes": {
+    "2": [
+     {
+      "entity": 2,
+      "set": {
+       "dead": 1,
+       "mood": "dead"
+      }
+     },
+     {
+      "event": {
+       "actor": null,
+       "visibility": "public",
+       "kind": "silenced",
+       "text": "At dawn Maren Dunn is found dead among her cold ovens. The village says her heart broke over Elspeth. You know better. She was going to tell Pike everything."
+      }
+     },
+     {
+      "entity": "player",
+      "set": {
+       "suspicion": 10
+      }
+     },
+     {
+      "entity": "player",
+      "add": {
+       "deaths": 1
+      }
+     },
+     {
+      "synthetic": {
+       "beat": "_night9",
+       "option": "maren",
+       "cost": 0
+      }
+     },
+     {
+      "synthetic": {
+       "beat": "_grief",
+       "option": "maren9",
+       "cost": 1
+      }
+     },
+     {
+      "event": {
+       "actor": null,
+       "visibility": "private",
+       "kind": "wick_kills",
+       "text": "Maren is dead.",
+       "reckon": "Wick silenced Maren the night after she confessed to you."
+      }
+     }
+    ],
+    "13": [
+     {
+      "entity": 13,
+      "set": {
+       "dead": 1,
+       "mood": "dead"
+      }
+     },
+     {
+      "event": {
+       "actor": null,
+       "visibility": "public",
+       "kind": "silenced",
+       "text": "At dawn Giles Hollis is found at the foot of the Hartley barn ladder, his neck broken. The village says he fell, running."
+      }
+     },
+     {
+      "entity": "player",
+      "add": {
+       "deaths": 1
+      }
+     },
+     {
+      "entity": "player",
+      "add": {
+       "trust_bethan": -40
+      }
+     },
+     {
+      "synthetic": {
+       "beat": "_night9",
+       "option": "giles",
+       "cost": 0
+      }
+     },
+     {
+      "synthetic": {
+       "beat": "_grief",
+       "option": "giles9",
+       "cost": 1
+      }
+     },
+     {
+      "event": {
+       "actor": null,
+       "visibility": "private",
+       "kind": "wick_kills",
+       "text": "Giles is dead.",
+       "reckon": "Wick had Giles silenced, because Giles knew the voice behind the shutter."
+      }
+     }
+    ],
+    "8": [
+     {
+      "entity": 8,
+      "set": {
+       "dead": 1,
+       "mood": "dead"
+      }
+     },
+     {
+      "event": {
+       "actor": null,
+       "visibility": "public",
+       "kind": "silenced",
+       "text": "At dawn Ines Taverner is found in her own cellar, at the bottom of the steps. The village says she slipped."
+      }
+     },
+     {
+      "entity": "player",
+      "add": {
+       "deaths": 1
+      }
+     },
+     {
+      "synthetic": {
+       "beat": "_night9",
+       "option": "ines",
+       "cost": 0
+      }
+     },
+     {
+      "synthetic": {
+       "beat": "_grief",
+       "option": "ines9",
+       "cost": 1
+      },
+      "when": {
+       "state_gte": {
+        "key": "trust_ines",
+        "value": 40
+       }
+      }
+     },
+     {
+      "event": {
+       "actor": null,
+       "visibility": "private",
+       "kind": "wick_kills",
+       "text": "Ines is dead.",
+       "reckon": "Wick had Ines silenced, because she carried his packets."
+      }
+     }
+    ],
+    "34": [
+     {
+      "entity": 34,
+      "set": {
+       "dead": 1,
+       "mood": "dead"
+      }
+     },
+     {
+      "event": {
+       "actor": null,
+       "visibility": "public",
+       "kind": "silenced",
+       "text": "Hesper Brook's lamp burned all night in her window. In the morning she is found in her chair, cold, with a cup of tea beside her. The village says her heart gave out."
+      }
+     },
+     {
+      "entity": "player",
+      "add": {
+       "deaths": 1
+      }
+     },
+     {
+      "synthetic": {
+       "beat": "_night9",
+       "option": "hesper",
+       "cost": 0
+      }
+     },
+     {
+      "synthetic": {
+       "beat": "_grief",
+       "option": "hesper9",
+       "cost": 1
+      }
+     },
+     {
+      "event": {
+       "actor": null,
+       "visibility": "private",
+       "kind": "wick_kills",
+       "text": "Hesper is dead.",
+       "reckon": "Wick silenced Hesper, the one person who could prove Tobin was dead before the fire."
+      }
+     }
+    ],
+    "0": [
+     {
+      "event": {
+       "actor": null,
+       "visibility": "public",
+       "kind": "mob",
+       "text": "At midnight a crowd with torches gathers outside the Hollis gate. Someone has been whispering that the confession was a lie, and that you made it one."
+      }
+     },
+     {
+      "entity": "player",
+      "add": {
+       "suspicion": 30
+      }
+     },
+     {
+      "synthetic": {
+       "beat": "_night9",
+       "option": "you",
+       "cost": 0
+      }
+     },
+     {
+      "event": {
+       "actor": null,
+       "visibility": "private",
+       "kind": "wick_frames",
+       "text": "Wick frames you.",
+       "reckon": "Everyone he might have silenced was protected, so Wick turned the village against you."
       }
      }
     ]

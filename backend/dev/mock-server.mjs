@@ -226,7 +226,7 @@ function runOps(b, p, ops) {
     if (op.synthetic) { p.choices.push({ beat: op.synthetic.beat, option: op.synthetic.option, tick: b.tick, cost: op.synthetic.cost }); }
     else if (op.discover) { if (!p.found.has(op.discover)) p.found.set(op.discover, b.tick); addEvent(b, PROT, 'discover', { clue: op.discover }, [PROT]); }
     else if (op.enter) { const a = SLICE.actors.find((x) => x.id === op.enter); if (!b.ent[a.id]) b.ent[a.id] = clone(a.state); }
-    else if (op.event) { const e = op.event; addEvent(b, e.actor ?? null, 'story_event', { kind: e.kind, text: e.text, ...(e.target ? { target_actor: e.target } : {}) }, witnessSet(b, e.visibility, e.actor, e.target)); }
+    else if (op.event) { const e = op.event; addEvent(b, e.actor ?? null, 'story_event', { kind: e.kind, text: e.text, ...(e.reckon ? { reckon: e.reckon } : {}), ...(e.target ? { target_actor: e.target } : {}) }, witnessSet(b, e.visibility, e.actor, e.target)); }
     else { const t = b.ent[op.entity === 'player' ? PROT : op.entity]; if (t) { Object.assign(t, op.set || {}); for (const [k, v] of Object.entries(op.add || {})) t[k] = (t[k] ?? 0) + v; } }
   }
 }
@@ -244,7 +244,7 @@ function storyNight(b, p, n) {
 }
 function storyDay(b, p, day) {
   for (const de of SLICE.day_events.filter((x) => x.day === day)) {
-    if (de.text) addEvent(b, null, 'story_event', { kind: de.kind, text: de.text }, de.visibility === 'public' ? allActorIds(b) : []);
+    if (de.text) addEvent(b, null, 'story_event', { kind: de.kind, text: de.text, ...(de.reckon ? { reckon: de.reckon } : {}) }, de.visibility === 'public' ? allActorIds(b) : []);
     runOps(b, p, de.effects);
   }
   for (const n of SLICE.nights || []) if (n.after_day === day - 1) storyNight(b, p, n);
@@ -290,10 +290,30 @@ function storyChoose(b, p, beatKey, optKey) {
   const opt = beat.options.find((o) => o.key === optKey); if (!opt) throw new Error('unknown choice');
   if (chose(p, `${beatKey}:${optKey}`)) throw new Error('you already chose that');
   if (beat.cost && paidUsed(b, p) + [...events.values()].filter((e) => e.branch_id === b.branch_id && e.actor_id === PROT && e.tick === b.tick && ACTIONS.includes(e.action_type)).length >= 3) throw new Error('no actions left today');
-  p.choices.push({ beat: beatKey, option: optKey, tick: b.tick, cost: beat.cost ? 1 : 0 });
+  p.choices.push({ beat: beatKey, option: optKey, tick: b.tick, cost: beat.cost ? 1 : 0, id: nextEvent++ });
   runOps(b, p, opt.effects);
   for (const r of SLICE.rules) { const w = r.when; if (w.payload_eq.beat === beatKey && (st[w.state_gte.key] ?? 0) >= w.state_gte.value) runOps(b, p, r.effects); }
-  return { event_id: nextEvent, beat: beatKey, option: optKey, result: opt.result, react_actor: opt.react_actor ?? null, react_line: opt.react_line ?? null };
+  let result = opt.result;
+  if (opt.variants) { const l = linkStrength(p, b.tick).find((x) => x.key === optKey); result = opt.variants[String(l ? l.strength : 0)] ?? opt.result; }
+  if (beat.resolves) storyResolve(b, p);
+  return { event_id: nextEvent, beat: beatKey, option: optKey, result, react_actor: opt.react_actor ?? null, react_line: opt.react_line ?? null };
+}
+function storyResolve(b, p) {
+  const st = b.ent[PROT]; const proven = linkStrength(p, b.tick).filter((l) => l.strength === 3 && (st[`pressed_${l.key}`] ?? 0) >= 1).length;
+  for (const e of SLICE.endings.filter((x) => x.verdict).sort((x, y) => y.priority - x.priority)) {
+    if (!chose(p, e.verdict) || proven < (e.min_proven || 0)) continue;
+    if (!(e.needs_clues || []).every((c) => p.found.has(c))) continue;
+    if (!Object.entries(e.needs_state || {}).every(([k, v]) => (st[k] ?? 0) >= v)) continue;
+    if (!Object.entries(e.max_state || {}).every(([k, v]) => (st[k] ?? 0) <= v)) continue;
+    st[e.flag] = 1; return e.key;
+  }
+  return null;
+}
+function storyReckoning(b, p) {
+  const st = b.ent[PROT]; if (!SLICE.endings.some((e) => (st[e.flag] ?? 0) >= 1)) throw new Error('the story is not over yet');
+  const lines = [...events.values()].filter((e) => e.branch_id === b.branch_id && e.action_type === 'story_event' && e.payload.reckon).map((e) => ({ id: e.event_id, tick: e.tick, who: 'village', text: e.payload.reckon }));
+  for (const c of p.choices) { const o = SLICE.beats.find((x) => x.key === c.beat)?.options.find((y) => y.key === c.option); if (o?.reckon) lines.push({ id: c.id, tick: c.tick, who: 'you', text: o.reckon }); }
+  return lines.sort((x, y) => x.id - y.id).map(({ tick, who, text }) => ({ tick, who, text }));
 }
 function storyCompass(b, p) {
   if (!p.guided) return { guided: false };
@@ -360,6 +380,8 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { links: linkStrength(sp, b.tick).map((l) => ({ key: l.key, title: l.title, question: l.question, strength: l.strength })), progress: progress(sp, b.tick),
         clues: found.map(({ c, t }) => ({ key: c.key, title: c.title, kind: c.kind, journal: c.journal, tick: t, links: Object.entries(c.links).map(([link, weight]) => ({ link, weight })) })) });
     }
+    if (route === 'GET /api/story/reckoning') return send(res, 200, storyReckoning(b, sp));
+    if (route === 'POST /api/dev/inject') { for (const c of body.clues || []) if (!sp.found.has(c)) sp.found.set(c, b.tick); Object.assign(b.ent[PROT], body.state || {}); return send(res, 200, { ok: true }); }
     if (route === 'GET /api/story/compass') return send(res, 200, storyCompass(b, sp));
     if (route === 'POST /api/story/guidance') { sp.guided = !!body.guided; return send(res, 200, { guided: sp.guided }); }
     if (route === 'GET /api/places') return send(res, 200, places.map((pl) => ({ ...pl, stock: Object.entries(b.stock).filter(([k]) => +k.split(':')[0] === pl.place_id).map(([k, v]) => ({ place_id: pl.place_id, item_id: +k.split(':')[1], item_name: items.find((i) => i.item_id === +k.split(':')[1]).name, qty: v.qty, price: v.price })) })));

@@ -56,6 +56,7 @@ export const api = {
   storyChoose: (beat, option) => req('POST', '/story/choose', { beat, option }),
   storyBoard: () => req('GET', '/story/board'),
   storyCompass: () => req('GET', '/story/compass'),
+  storyReckoning: () => req('GET', '/story/reckoning'),
   storyGuidance: (guided) => req('POST', '/story/guidance', { guided }),
 };
 

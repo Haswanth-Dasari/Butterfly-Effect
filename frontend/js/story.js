@@ -5,6 +5,7 @@ import { iconSvg } from './narrate.js';
 import { toast } from './ui.js';
 import { sound } from './sound.js';
 import { openAlmanac } from './almanac.js';
+import { openReckoning } from './reckoning.js';
 
 const bar = (label, v, max, cls, hint) => h('div.meter-row', { title: hint },
   h('div.meter-l', label, h('b', Math.round(v))), h('div.meter-bar', h('i', { class: cls, style: { width: `${Math.min(100, (v / max) * 100)}%` } })));
@@ -53,7 +54,7 @@ export function createStoryPanel(ctx) {
     const kids = [];
     if (sc.ending) {
       kids.push(h('div.ending', h('div.ending-k', 'The end'), h('h2', sc.ending.title), h('p', sc.ending.text),
-        h('div.modal-actions', h('button.btn.primary', { onclick: () => { ctx.leave(); } }, 'Begin a new story'))));
+        h('div.modal-actions', h('button.btn', { onclick: () => openReckoning() }, iconSvg('ask', 16), 'See the Reckoning'), h('button.btn.primary', { onclick: () => { ctx.leave(); } }, 'Begin a new story'))));
     }
     const left = Math.max(0, (sc.deadline_day || 12) - sc.day); const withEv = board ? board.links.filter((l) => l.strength > 0).length : 0;
     kids.push(h('div.goalbar', { class: left <= 3 ? 'urgent' : '' }, h('div.goal-clock', iconSvg('time', 18), h('b', `${left} day${left === 1 ? '' : 's'}`), h('span', 'until the Reeve arrives')),
@@ -79,7 +80,8 @@ export function createStoryPanel(ctx) {
       kids.push(h('div.actions-left', `${sc.actions_left} of 3 actions left today`));
       if (sc.beats.length) kids.push(h('div.scenes', sc.beats.map(sceneCard)));
       else kids.push(h('div.empty', 'Nothing more to do today. End the day.'));
-      kids.push(h('div.endday', h('button.btn.night', { onclick: () => ctx.endDay() }, sc.actions_left > 0 ? `End the day (${sc.actions_left} unused)` : 'End the day, the village answers'),
+      if (sc.day >= (sc.deadline_day || 12)) kids.push(h('div.endday', h('p', 'The Moot decides today. There is no tomorrow.')));
+      else kids.push(h('div.endday', h('button.btn.night', { onclick: () => ctx.endDay() }, sc.actions_left > 0 ? `End the day (${sc.actions_left} unused)` : 'End the day, the village answers'),
         h('p', 'Time moves on. Consequences set in motion days ago finally arrive.')));
     }
     const hist = sc.done.filter((d) => d.tick === sc.day);

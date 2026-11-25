@@ -63,7 +63,8 @@ CREATE TABLE story_beat (
     max_picks      INT  NOT NULL DEFAULT 1 CHECK (max_picks >= 1),
     requires_beats TEXT[] NOT NULL DEFAULT '{}',
     forbids_beats  TEXT[] NOT NULL DEFAULT '{}',
-    focus          TEXT                         -- where the map looks while this scene is on screen
+    focus          TEXT,                        -- where the map looks while this scene is on screen
+    resolves       BOOLEAN NOT NULL DEFAULT FALSE  -- choosing here decides the ending (story_resolve)
 );
 
 CREATE TABLE story_option (
@@ -74,16 +75,31 @@ CREATE TABLE story_option (
     ord         INT  NOT NULL DEFAULT 0,
     react_actor INT,                          -- who reacts on the map...
     react_line  TEXT,                         -- ...and what they say
+    result_variants JSONB,                    -- {"0".."3"}: result text by the strength of the link named like this option
+    reckon_line TEXT,                         -- how this choice reads in the final Reckoning
     PRIMARY KEY (beat_key, option_key)
 );
 
 -- An ending is reached when the protagonist's state flag is >= 1.
+-- FLAG-DRIVEN endings (verdict IS NULL) are set by ordinary rules (dying in the fire, taking the purse).
+-- RESOLVED endings (verdict set) are decided by story_resolve() when the player makes the verdict choice:
+-- the highest-priority ending whose conditions all hold wins. Conditions are data:
+--   min_proven   how many links are Proven AND were pressed at the Moot
+--   needs_clues  clues the player must hold
+--   needs_state  state keys that must be >= a value   (allies, trust, evidence kept...)
+--   max_state    state keys that must be <= a value   (e.g. at most one death)
 CREATE TABLE story_ending (
     scenario_key TEXT NOT NULL REFERENCES scenario,
     ending_key   TEXT NOT NULL,
     title        TEXT NOT NULL,
     text         TEXT NOT NULL,
     flag         TEXT NOT NULL,
+    priority     INT  NOT NULL DEFAULT 0,
+    verdict      TEXT,
+    min_proven   INT  NOT NULL DEFAULT 0 CHECK (min_proven >= 0),
+    needs_clues  TEXT[] NOT NULL DEFAULT '{}',
+    needs_state  JSONB NOT NULL DEFAULT '{}',
+    max_state    JSONB NOT NULL DEFAULT '{}',
     PRIMARY KEY (scenario_key, ending_key)
 );
 

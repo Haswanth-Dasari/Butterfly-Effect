@@ -450,3 +450,12 @@ details.clue { font-size: 13.5px; } details.clue summary { color: var(--ink); } 
 .bubble-t { font: 600 10.5px var(--serif); fill: #241a10; }
 
 .resume-card { display: grid; gap: 6px; margin-bottom: 14px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--gold); background: linear-gradient(135deg, rgba(242, 184, 75, .14), rgba(255, 255, 255, .03)); } .resume-card span { font-size: 12.5px; color: var(--ink2); } .resume-card .btn { padding: 12px 18px; font-size: 16px; }
+
+/* ---------- the Reckoning ---------- */
+.reck-modal { width: 100%; min-width: 0; } .reck-k { font: 600 11px var(--sans); letter-spacing: .28em; text-transform: uppercase; color: var(--gold); }
+.reck { display: grid; gap: 10px; max-height: 56vh; overflow-y: auto; padding-right: 6px; margin: 8px 0; }
+.reck-line { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); animation: rise .6s both; }
+.reck-line.you { border-left: 3px solid var(--teal); } .reck-line.village { border-left: 3px solid var(--ember); }
+.reck-day { font: 600 10.5px var(--sans); letter-spacing: .13em; text-transform: uppercase; color: var(--gold); display: flex; gap: 10px; align-items: center; } .reck-who { color: var(--muted); letter-spacing: .08em; text-transform: none; font-weight: 500; }
+.reck-line p { margin: 4px 0 0; font: 16px/1.5 var(--serif); }
+.reck-end { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 8px; padding: 12px; font: italic 16px var(--serif); color: var(--gold2); }

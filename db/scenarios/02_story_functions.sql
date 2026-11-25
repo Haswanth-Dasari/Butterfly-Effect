@@ -113,6 +113,8 @@ DECLARE
     o story_option;
     v_tick INT;
     v_ev event;
+    v_result TEXT;
+    v_strength INT;
 BEGIN
     PERFORM story_actor_claim(p_actor);
 
@@ -165,7 +167,19 @@ BEGIN
     PERFORM add_witnesses(v_ev.event_id, 'private');
     PERFORM process_event_rules(v_ev, 0);
 
-    RETURN jsonb_build_object('event_id', v_ev.event_id, 'beat', p_beat, 'option', p_option, 'result', o.result_text,
+    -- The Moot: the reaction to pressing a link depends on how strong that link is.
+    v_result := o.result_text;
+    IF o.result_variants IS NOT NULL THEN
+        SELECT s.strength INTO v_strength FROM story_link_strength(p_branch, p_actor, v_tick) s WHERE s.link_key = p_option;
+        v_result := COALESCE(o.result_variants ->> COALESCE(v_strength, 0)::text, o.result_text);
+    END IF;
+
+    -- A verdict choice decides the ending, from conditions stored as data.
+    IF b.resolves THEN
+        PERFORM story_resolve(p_branch, p_actor, v_ev);
+    END IF;
+
+    RETURN jsonb_build_object('event_id', v_ev.event_id, 'beat', p_beat, 'option', p_option, 'result', v_result,
                               'react_actor', o.react_actor, 'react_line', o.react_line);
 END;
 $$;
@@ -509,3 +523,132 @@ AFTER INSERT ON event
 FOR EACH ROW
 WHEN (NEW.action_type = 'day_start')
 EXECUTE FUNCTION story_on_day_start();
+
+
+-- Decide the ending after a verdict choice. The first ending (highest priority) whose conditions ALL hold wins;
+-- its flag is set on the protagonist through a normal event, causally linked to the verdict.
+CREATE FUNCTION story_resolve(p_branch INT, p_actor INT, p_cause event)
+RETURNS TEXT
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    pt playthrough;
+    se story_ending;
+    v_state JSONB;
+    v_tick INT;
+    v_proven INT;
+    v_ok BOOLEAN;
+    k TEXT;
+    c TEXT;
+    v_ev event;
+BEGIN
+    SELECT * INTO pt FROM playthrough WHERE branch_id = p_branch AND actor_id = p_actor;
+    IF NOT FOUND THEN
+        RETURN NULL;
+    END IF;
+    v_tick := current_tick(p_branch);
+
+    SELECT state INTO v_state
+    FROM entity_state
+    WHERE entity_id = p_actor AND branch_id = p_branch AND upper_inf(valid_ticks);
+    v_state := COALESCE(v_state, '{}'::jsonb);
+
+    -- links that are Proven AND that the player pressed at the Moot
+    SELECT count(*) INTO v_proven
+    FROM story_link_strength(p_branch, p_actor, v_tick) s
+    WHERE s.strength = 3
+      AND COALESCE((v_state ->> ('pressed_' || s.link_key))::numeric, 0) >= 1;
+
+    FOR se IN
+        SELECT * FROM story_ending
+        WHERE scenario_key = pt.scenario_key AND verdict IS NOT NULL
+        ORDER BY priority DESC, ending_key
+    LOOP
+        v_ok := story_chose(p_branch, p_actor, se.verdict) AND v_proven >= se.min_proven;
+
+        IF v_ok THEN
+            FOREACH c IN ARRAY se.needs_clues LOOP
+                IF NOT EXISTS (SELECT 1 FROM event e
+                               WHERE e.branch_id = p_branch AND e.actor_id = p_actor
+                                 AND e.action_type = 'discover' AND e.payload ->> 'clue' = c) THEN
+                    v_ok := FALSE;
+                END IF;
+            END LOOP;
+        END IF;
+
+        IF v_ok THEN
+            FOR k IN SELECT jsonb_object_keys(se.needs_state) LOOP
+                IF COALESCE((v_state ->> k)::numeric, 0) < (se.needs_state ->> k)::numeric THEN
+                    v_ok := FALSE;
+                END IF;
+            END LOOP;
+        END IF;
+
+        IF v_ok THEN
+            FOR k IN SELECT jsonb_object_keys(se.max_state) LOOP
+                IF COALESCE((v_state ->> k)::numeric, 0) > (se.max_state ->> k)::numeric THEN
+                    v_ok := FALSE;
+                END IF;
+            END LOOP;
+        END IF;
+
+        IF v_ok THEN
+            INSERT INTO event (branch_id, tick, actor_id, action_type, payload)
+            VALUES (p_branch, v_tick, NULL, 'state_change',
+                    jsonb_build_object('entity_id', p_actor, 'set', jsonb_build_object(se.flag, 1)))
+            RETURNING * INTO v_ev;
+            PERFORM add_witnesses(v_ev.event_id, 'private');
+            INSERT INTO event_cause (effect_id, cause_id) VALUES (v_ev.event_id, p_cause.event_id);
+            RETURN se.ending_key;
+        END IF;
+    END LOOP;
+
+    RETURN NULL;
+END;
+$$;
+
+-- The Reckoning: after the story has ended, the whole chain laid out, including what you never saw.
+-- Only possible once an ending has been reached (the fog lifts at the end, not before).
+CREATE FUNCTION story_reckoning(p_branch INT, p_actor INT)
+RETURNS JSONB
+LANGUAGE plpgsql
+STABLE
+AS $$
+DECLARE
+    pt playthrough;
+    v_state JSONB;
+    v_lines JSONB;
+BEGIN
+    PERFORM story_actor_claim(p_actor);
+    SELECT * INTO pt FROM playthrough WHERE branch_id = p_branch AND actor_id = p_actor;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'no story in progress';
+    END IF;
+
+    SELECT state INTO v_state
+    FROM entity_state
+    WHERE entity_id = p_actor AND branch_id = p_branch AND upper_inf(valid_ticks);
+
+    IF NOT EXISTS (SELECT 1 FROM story_ending se
+                   WHERE se.scenario_key = pt.scenario_key
+                     AND COALESCE((COALESCE(v_state, '{}'::jsonb) ->> se.flag)::numeric, 0) >= 1) THEN
+        RAISE EXCEPTION 'the story is not over yet';
+    END IF;
+
+    SELECT COALESCE(jsonb_agg(jsonb_build_object('tick', t.tick, 'who', t.who, 'text', t.txt) ORDER BY t.event_id), '[]'::jsonb)
+    INTO v_lines
+    FROM (
+        SELECT e.event_id, e.tick, 'village' AS who, e.payload ->> 'reckon' AS txt
+        FROM event e
+        WHERE e.branch_id = p_branch AND e.action_type = 'story_event' AND e.payload ? 'reckon'
+        UNION ALL
+        SELECT e.event_id, e.tick, 'you' AS who, o.reckon_line
+        FROM event e
+        JOIN story_option o ON o.beat_key = e.payload ->> 'beat' AND o.option_key = e.payload ->> 'option'
+        WHERE e.branch_id = p_branch AND e.actor_id = p_actor AND e.action_type = 'story_choice'
+          AND o.reckon_line IS NOT NULL
+    ) t;
+
+    RETURN v_lines;
+END;
+$$;

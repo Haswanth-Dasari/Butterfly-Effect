@@ -72,6 +72,17 @@ router.get('/story/board', requireAuth, async (req, res) => {
   res.json(board);
 });
 
+// GET /api/story/reckoning — the whole causal chain, including what you never saw. Only once the story has ended.
+router.get('/story/reckoning', requireAuth, async (req, res) => {
+  const { actorId, branchId } = req.actor;
+  try {
+    const lines = await withAppActor(actorId, async (client) => (await client.query('SELECT story_reckoning($1, $2) AS r', [branchId, actorId])).rows[0].r);
+    res.json(lines);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 // GET /api/story/compass — guidance (only if the player turned it on).
 router.get('/story/compass', requireAuth, async (req, res) => {
   const { actorId, branchId } = req.actor;

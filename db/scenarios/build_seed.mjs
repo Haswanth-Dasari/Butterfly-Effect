@@ -46,15 +46,15 @@ if (cl.length) emit(`INSERT INTO clue_link (clue_key, link_key, weight) VALUES\n
 emit(`INSERT INTO story_day (scenario_key, day, title, intro, outro) VALUES`);
 emit(S.days.map((d) => `(${q(sc.key)}, ${d.day}, ${q(d.title)}, ${q(d.intro)}, ${q(d.outro || '')})`).join(',\n') + ';\n');
 
-emit(`INSERT INTO story_beat (beat_key, scenario_key, day, phase, ord, title, body, costs_action, max_picks, requires_beats, forbids_beats, focus) VALUES`);
-emit(S.beats.map((b, i) => `(${q(b.key)}, ${q(sc.key)}, ${b.day}, ${q(b.phase)}, ${i}, ${q(b.title)}, ${q(b.body)}, ${b.cost ? 'TRUE' : 'FALSE'}, ${b.max_picks}, ${arr(b.requires)}, ${arr(b.forbids)}, ${q(b.focus || null)})`).join(',\n') + ';\n');
+emit(`INSERT INTO story_beat (beat_key, scenario_key, day, phase, ord, title, body, costs_action, max_picks, requires_beats, forbids_beats, focus, resolves) VALUES`);
+emit(S.beats.map((b, i) => `(${q(b.key)}, ${q(sc.key)}, ${b.day}, ${q(b.phase)}, ${i}, ${q(b.title)}, ${q(b.body)}, ${b.cost ? 'TRUE' : 'FALSE'}, ${b.max_picks}, ${arr(b.requires)}, ${arr(b.forbids)}, ${q(b.focus || null)}, ${b.resolves ? 'TRUE' : 'FALSE'})`).join(',\n') + ';\n');
 
-emit(`INSERT INTO story_option (beat_key, option_key, label, result_text, ord, react_actor, react_line) VALUES`);
-emit(S.beats.flatMap((b) => b.options.map((o, i) => `(${q(b.key)}, ${q(o.key)}, ${q(o.label)}, ${q(o.result)}, ${i}, ${o.react_actor ?? 'NULL'}, ${q(o.react_line || null)})`)).join(',\n') + ';\n');
+emit(`INSERT INTO story_option (beat_key, option_key, label, result_text, ord, react_actor, react_line, result_variants, reckon_line) VALUES`);
+emit(S.beats.flatMap((b) => b.options.map((o, i) => `(${q(b.key)}, ${q(o.key)}, ${q(o.label)}, ${q(o.result)}, ${i}, ${o.react_actor ?? 'NULL'}, ${q(o.react_line || null)}, ${o.variants ? j(o.variants) : 'NULL'}, ${q(o.reckon || null)})`)).join(',\n') + ';\n');
 
 if (S.endings?.length) {
-  emit(`INSERT INTO story_ending (scenario_key, ending_key, title, text, flag) VALUES`);
-  emit(S.endings.map((e) => `(${q(sc.key)}, ${q(e.key)}, ${q(e.title)}, ${q(e.text)}, ${q(e.flag)})`).join(',\n') + ';\n');
+  emit(`INSERT INTO story_ending (scenario_key, ending_key, title, text, flag, priority, verdict, min_proven, needs_clues, needs_state, max_state) VALUES`);
+  emit(S.endings.map((e) => `(${q(sc.key)}, ${q(e.key)}, ${q(e.title)}, ${q(e.text)}, ${q(e.flag)}, ${e.priority ?? 0}, ${q(e.verdict || null)}, ${e.min_proven ?? 0}, ${arr(e.needs_clues || [])}, ${j(e.needs_state || {})}::jsonb, ${j(e.max_state || {})}::jsonb)`).join(',\n') + ';\n');
 }
 
 // ---------------- rules ----------------
@@ -77,6 +77,7 @@ function effectFromOp(op) {
   if (op.synthetic) return { action: 'story_choice', actor: PROT, payload: { beat: op.synthetic.beat, option: op.synthetic.option, cost: op.synthetic.cost }, visibility: 'private' };
   if (op.event) {
     const e = op.event; const payload = { kind: e.kind, text: e.text };
+    if (e.reckon) payload.reckon = e.reckon;
     if (e.target) payload.target_actor = e.target;
     return { action: 'story_event', actor: e.actor ?? null, payload, visibility: e.visibility || 'private' };
   }
@@ -96,7 +97,7 @@ for (const de of S.day_events) {
   const base = { scenario: sc.key, payload_eq: { day: de.day } };
   if (de.text) {
     rules.push({ trigger: 'day_start', cond: base, why: null,
-      eff: { action: 'story_event', actor: null, payload: { kind: de.kind || 'event', text: de.text }, visibility: de.visibility === 'public' ? 'public' : 'private' } });
+      eff: { action: 'story_event', actor: null, payload: { kind: de.kind || 'event', text: de.text, ...(de.reckon ? { reckon: de.reckon } : {}) }, visibility: de.visibility === 'public' ? 'public' : 'private' } });
   }
   for (const op of de.effects || []) pushRule('day_start', condFrom(base, op.when), op);
 }
