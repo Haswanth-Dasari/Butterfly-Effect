@@ -20,7 +20,7 @@ DECLARE
     v_i INT;
     v_part TEXT;
 BEGIN
-    FOR v_i IN 1..8 LOOP
+    FOR v_i IN 1..24 LOOP
         v_part := format('event_b%s', v_i);
         EXECUTE format('CREATE TRIGGER %I BEFORE TRUNCATE ON %I FOR EACH STATEMENT EXECUTE FUNCTION forbid_event_change()',
                        'event_no_truncate_b' || v_i, v_part);
