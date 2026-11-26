@@ -29,18 +29,8 @@ CREATE TABLE clue (
     title        TEXT NOT NULL,
     kind         TEXT NOT NULL CHECK (kind IN ('observation', 'testimony', 'physical', 'document', 'rumour')),
     day          INT  NOT NULL CHECK (day >= 1),
-    journal      TEXT NOT NULL,
-    search_vec   TSVECTOR GENERATED ALWAYS AS (
-        setweight(to_tsvector('english', coalesce(title, '')), 'A') ||
-        setweight(to_tsvector('english', coalesce(journal, '')), 'B')
-    ) STORED
+    journal      TEXT NOT NULL
 );
-
-CREATE INDEX clue_search_vec_gin_idx ON clue USING GIN (search_vec);
-CREATE INDEX event_story_actor_action_idx ON event (branch_id, actor_id, action_type, tick)
-    WHERE action_type IN ('story_choice', 'discover');
-CREATE INDEX event_story_beat_idx ON event (branch_id, actor_id, (payload ->> 'beat'))
-    WHERE action_type = 'story_choice';
 
 -- A clue can bear on several links, with a weight. Link strength = LEAST(3, SUM(weight)); 3 = "Proven".
 CREATE TABLE clue_link (

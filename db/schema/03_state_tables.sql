@@ -11,7 +11,6 @@ CREATE TABLE entity_state (
     entity_id INT NOT NULL,
     branch_id INT NOT NULL REFERENCES branch,
     valid_ticks INT4RANGE NOT NULL,
-    recorded_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     state JSONB NOT NULL,
     PRIMARY KEY (entity_id, branch_id, valid_ticks),
     EXCLUDE USING gist (entity_id WITH =, branch_id WITH =, valid_ticks WITH &&)
@@ -23,37 +22,17 @@ CREATE TABLE snapshot (
     snapshot_id SERIAL PRIMARY KEY,
     branch_id INT NOT NULL REFERENCES branch,
     tick INT NOT NULL CHECK (tick >= 0),
-    last_event_id BIGINT NOT NULL,
+    last_event_id BIGINT NOT NULL REFERENCES event,
     state JSONB NOT NULL,
-    UNIQUE (branch_id, tick),
-    FOREIGN KEY (branch_id, last_event_id) REFERENCES event(branch_id, event_id)
+    UNIQUE (branch_id, tick)
 );
 
 CREATE TABLE scheduled_effect (
     scheduled_id SERIAL PRIMARY KEY,
     branch_id INT NOT NULL REFERENCES branch,
     due_tick INT NOT NULL CHECK (due_tick >= 0),
-    source_branch_id INT NOT NULL,
-    source_event_id BIGINT NOT NULL,
+    source_event_id BIGINT NOT NULL REFERENCES event,
     rule_id INT NOT NULL REFERENCES rule,
     payload JSONB NOT NULL,
-    processed BOOLEAN NOT NULL DEFAULT FALSE,
-    FOREIGN KEY (source_branch_id, source_event_id) REFERENCES event(branch_id, event_id)
+    processed BOOLEAN NOT NULL DEFAULT FALSE
 );
-
-CREATE OR REPLACE FUNCTION fill_scheduled_effect_source_branch()
-RETURNS trigger
-LANGUAGE plpgsql
-AS $$
-BEGIN
-    IF NEW.source_branch_id IS NULL THEN
-        SELECT branch_id INTO NEW.source_branch_id FROM event WHERE event_id = NEW.source_event_id;
-    END IF;
-    RETURN NEW;
-END;
-$$;
-
-CREATE TRIGGER scheduled_effect_fill_source_branch
-BEFORE INSERT ON scheduled_effect
-FOR EACH ROW
-EXECUTE FUNCTION fill_scheduled_effect_source_branch();

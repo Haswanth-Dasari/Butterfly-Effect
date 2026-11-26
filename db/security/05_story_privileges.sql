@@ -26,10 +26,3 @@ TO game_master_role, auditor_role;
 
 -- The API lets a player switch the Compass on or off; that is the only column it may change.
 GRANT UPDATE (guided) ON playthrough TO game_master_role;
-
-GRANT EXECUTE ON FUNCTION
-    story_bookshelf, story_chapters, story_journal_entries, story_character_sheet, npc_memory,
-    story_turn_back, story_editions
-TO player_role, game_master_role, auditor_role;
-
-GRANT EXECUTE ON FUNCTION validate_scenario TO game_master_role, auditor_role;

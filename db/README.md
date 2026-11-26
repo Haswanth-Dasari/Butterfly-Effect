@@ -5,7 +5,7 @@ All SQL lives here. Files are numbered to run in order.
 1. Install PostgreSQL 16+ and ensure `psql` is on `PATH`.
 2. Create the database: `psql -U postgres -c "CREATE DATABASE butterfly;"`
 3. Apply extensions: `psql -U postgres -d butterfly -f db/schema/00_extensions.sql`
-4. Copy `backend/.env.example` to `backend/.env` and fill in your passwords.
+4. Copy `.env.example` to `.env` and fill in your password.
 
 ## Applying the schema
 
@@ -18,16 +18,9 @@ psql -U postgres -d butterfly -f db/tests/01_constraint_tests.sql
 
 For a clean rebuild, run `db/schema/drop_all.sql` first, then `db/schema/_all.sql`.
 
-`db/schema/_all.sql` loads everything in order:
-1. `db/schema/00_extensions.sql` .. `08_indexes.sql` (28 tables, 7 triggers, indexes)
-2. `db/procedures/01_event_hash.sql` .. `13_live_updates.sql`
-3. `db/views/01_scores.sql` .. `03_public_views.sql` (3 views, 2 materialized views)
-4. `db/scenarios/01_story_schema.sql`, `02_story_functions.sql`
-5. `db/security/01_roles.sql` .. `05_story_privileges.sql`
-
 ## Event store and tamper evidence
 
-Run both test files from the repository root:
+For a clean rebuild, run `db/schema/drop_all.sql` first, then `db/schema/_all.sql`. Run both test files from the repository root:
 
 ```sh
 psql -U postgres -d butterfly -f db/tests/01_constraint_tests.sql

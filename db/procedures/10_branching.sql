@@ -1,57 +1,6 @@
 -- Branching (parallel villages): history inheritance, state serialization,
 -- snapshots, copy-on-write / replay / snapshot-delta forking, and branch diffing.
 
--- 0. Partition helpers: create a dedicated LIST partition for a branch, and retire a branch via DETACH + DROP.
-CREATE OR REPLACE FUNCTION create_branch_partition(p_branch_id INT)
-RETURNS VOID
-LANGUAGE plpgsql
-AS $$
-DECLARE
-    v_part TEXT := format('event_b%s', p_branch_id);
-BEGIN
-    IF to_regclass(v_part) IS NOT NULL THEN
-        RETURN;
-    END IF;
-    EXECUTE format('CREATE TABLE %I PARTITION OF event FOR VALUES IN (%s)', v_part, p_branch_id);
-    EXECUTE format('CREATE TRIGGER %I BEFORE TRUNCATE ON %I FOR EACH STATEMENT EXECUTE FUNCTION forbid_event_change()',
-                   'event_no_truncate_b' || p_branch_id, v_part);
-    EXECUTE format('REVOKE UPDATE, DELETE, TRUNCATE ON %I FROM PUBLIC', v_part);
-END;
-$$;
-
-CREATE OR REPLACE FUNCTION retire_branch(p_branch_id INT)
-RETURNS VOID
-LANGUAGE plpgsql
-AS $$
-DECLARE
-    v_part TEXT := format('event_b%s', p_branch_id);
-BEGIN
-    IF p_branch_id = 1 THEN
-        RAISE EXCEPTION 'cannot retire root branch 1';
-    END IF;
-    IF EXISTS (SELECT 1 FROM branch WHERE parent_id = p_branch_id) THEN
-        RAISE EXCEPTION 'cannot retire branch % with child branches', p_branch_id;
-    END IF;
-
-    -- Remove dependent rows referencing events in this branch before detaching.
-    DELETE FROM causal_closure WHERE ancestor_branch_id = p_branch_id OR descendant_branch_id = p_branch_id;
-    DELETE FROM causal_path WHERE branch_id = p_branch_id;
-    DELETE FROM event_cause WHERE effect_branch_id = p_branch_id OR cause_branch_id = p_branch_id;
-    DELETE FROM event_witness WHERE branch_id = p_branch_id;
-    DELETE FROM scheduled_effect WHERE branch_id = p_branch_id OR source_branch_id = p_branch_id;
-    DELETE FROM snapshot WHERE branch_id = p_branch_id;
-    DELETE FROM entity_state WHERE branch_id = p_branch_id;
-    DELETE FROM stock WHERE branch_id = p_branch_id;
-
-    IF to_regclass(v_part) IS NOT NULL THEN
-        EXECUTE format('ALTER TABLE event DETACH PARTITION %I', v_part);
-        EXECUTE format('DROP TABLE %I', v_part);
-    END IF;
-
-    DELETE FROM branch WHERE branch_id = p_branch_id;
-END;
-$$;
-
 -- 1. Returns all ancestor branches up the lineage tree, each bounded by the fork event of its child.
 CREATE OR REPLACE FUNCTION lineage_branches(p_branch INT, p_upto BIGINT)
 RETURNS TABLE (branch_id INT, upto BIGINT)
@@ -251,8 +200,6 @@ BEGIN
     VALUES (p_name, p_parent, p_fork_event)
     RETURNING branch_id INTO v_child;
 
-    PERFORM create_branch_partition(v_child);
-
     -- 4. Insert child's first event (world_start fork marker)
     INSERT INTO event (branch_id, tick, actor_id, action_type, payload)
     VALUES (
@@ -287,8 +234,8 @@ BEGIN
           AND upper_inf(valid_ticks);
 
         -- Copy unprocessed scheduled effects
-        INSERT INTO scheduled_effect (branch_id, due_tick, source_branch_id, source_event_id, rule_id, payload, processed)
-        SELECT v_child, due_tick, source_branch_id, source_event_id, rule_id, payload, false
+        INSERT INTO scheduled_effect (branch_id, due_tick, source_event_id, rule_id, payload, processed)
+        SELECT v_child, due_tick, source_event_id, rule_id, payload, false
         FROM scheduled_effect
         WHERE branch_id = p_parent
           AND NOT processed;
@@ -324,8 +271,8 @@ BEGIN
 
         RAISE NOTICE 'fork %: strategy %, replayed % events', v_child, p_strategy, v_replayed_count;
 
-        INSERT INTO scheduled_effect (branch_id, due_tick, source_branch_id, source_event_id, rule_id, payload, processed)
-        SELECT v_child, s.due_tick, s.source_branch_id, s.source_event_id, s.rule_id, s.payload, false
+        INSERT INTO scheduled_effect (branch_id, due_tick, source_event_id, rule_id, payload, processed)
+        SELECT v_child, s.due_tick, s.source_event_id, s.rule_id, s.payload, false
         FROM scheduled_effect s
         WHERE s.branch_id = p_parent
           AND s.source_event_id <= p_fork_event
@@ -371,8 +318,8 @@ BEGIN
 
         RAISE NOTICE 'fork %: strategy %, replayed % events', v_child, p_strategy, v_replayed_count;
 
-        INSERT INTO scheduled_effect (branch_id, due_tick, source_branch_id, source_event_id, rule_id, payload, processed)
-        SELECT v_child, s.due_tick, s.source_branch_id, s.source_event_id, s.rule_id, s.payload, false
+        INSERT INTO scheduled_effect (branch_id, due_tick, source_event_id, rule_id, payload, processed)
+        SELECT v_child, s.due_tick, s.source_event_id, s.rule_id, s.payload, false
         FROM scheduled_effect s
         WHERE s.branch_id = p_parent
           AND s.source_event_id <= p_fork_event

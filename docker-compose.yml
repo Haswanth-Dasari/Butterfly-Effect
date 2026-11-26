@@ -4,14 +4,12 @@
 services:
   db:
     image: postgres:16
-    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
     environment:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: butterfly
     ports: ["5432:5432"]
     volumes:
       - ./db:/sql:ro
-      - ./scripts:/scripts:ro
       - ./docker/initdb.sh:/docker-entrypoint-initdb.d/10-butterfly.sh:ro
       - pgdata:/var/lib/postgresql/data
 volumes:

@@ -6,16 +6,14 @@ INSERT INTO action_type (action_type, description) VALUES
 ('story_choice', 'Story: the protagonist makes a choice in a scene'),
 ('story_event', 'Story: something happens in the village'),
 ('story_enter', 'Story: a character enters the village'),
-('discover', 'Story: the protagonist discovers a clue')
-ON CONFLICT (action_type) DO NOTHING;
+('discover', 'Story: the protagonist discovers a clue');
 
 INSERT INTO actor (actor_id, name, kind, job, home_id) VALUES
 (31, 'Corbin Brand', 'villager', 'drover', NULL),
 (32, 'Sergeant Pike', 'villager', 'reeve_officer', NULL),
 (33, 'Corwen', 'villager', 'reeve_deputy', NULL),
 (34, 'Hesper Brook', 'villager', 'healer', NULL),
-(35, 'Reeve Halloran Voss', 'villager', 'reeve', NULL)
-ON CONFLICT (actor_id) DO NOTHING;
+(35, 'Reeve Halloran Voss', 'villager', 'reeve', NULL);
 SELECT setval(pg_get_serial_sequence('actor', 'actor_id'), (SELECT max(actor_id) FROM actor));
 
 INSERT INTO scenario (scenario_key, title, tagline, genre, protagonist_id, slice_end_day, cold_open, goal, deadline_day) VALUES
@@ -367,10 +365,10 @@ INSERT INTO story_night (scenario_key, after_day) VALUES
 ('mystery', 9);
 
 INSERT INTO rule (trigger_action_type, condition, effect_template, narrative_template, delay_ticks) VALUES
-('story_start', '{"scenario":"mystery"}', '{"action":"state_change","actor":null,"payload":{"entity_id":11,"set":{"coins":6,"mood":"curious","suspicion":0,"danger":0,"smoke":0,"stealth":0,"misdirect":0,"trust_wick":30,"trust_maren":30,"trust_tobin":30,"trust_giles":30,"trust_ines":20,"trust_elspeth":30,"trust_thorn":0,"trust_lily":10,"trust_bethan":40,"trust_pike":10,"trust_corwen":10}},"visibility":"private"}', NULL, 0),
-('story_start', '{"scenario":"mystery","trait":"kind"}', '{"action":"state_change","actor":null,"payload":{"entity_id":11,"add":{"trust_wick":10,"trust_maren":10,"trust_tobin":10,"trust_giles":10,"trust_ines":10,"trust_elspeth":10,"trust_bethan":10}},"visibility":"private"}', NULL, 0),
-('story_start', '{"scenario":"mystery","trait":"sharp"}', '{"action":"state_change","actor":null,"payload":{"entity_id":11,"set":{"press_bonus":1}},"visibility":"private"}', NULL, 0),
-('story_start', '{"scenario":"mystery","trait":"quiet"}', '{"action":"state_change","actor":null,"payload":{"entity_id":11,"set":{"stealth":1}},"visibility":"private"}', NULL, 0),
+('story_start', NULL, '{"action":"state_change","actor":null,"payload":{"entity_id":11,"set":{"coins":6,"mood":"curious","suspicion":0,"danger":0,"smoke":0,"stealth":0,"misdirect":0,"trust_wick":30,"trust_maren":30,"trust_tobin":30,"trust_giles":30,"trust_ines":20,"trust_elspeth":30,"trust_thorn":0,"trust_lily":10,"trust_bethan":40,"trust_pike":10,"trust_corwen":10}},"visibility":"private"}', NULL, 0),
+('story_start', '{"trait":"kind"}', '{"action":"state_change","actor":null,"payload":{"entity_id":11,"add":{"trust_wick":10,"trust_maren":10,"trust_tobin":10,"trust_giles":10,"trust_ines":10,"trust_elspeth":10,"trust_bethan":10}},"visibility":"private"}', NULL, 0),
+('story_start', '{"trait":"sharp"}', '{"action":"state_change","actor":null,"payload":{"entity_id":11,"set":{"press_bonus":1}},"visibility":"private"}', NULL, 0),
+('story_start', '{"trait":"quiet"}', '{"action":"state_change","actor":null,"payload":{"entity_id":11,"set":{"stealth":1}},"visibility":"private"}', NULL, 0),
 ('day_start', '{"scenario":"mystery","payload_eq":{"day":1}}', '{"action":"story_enter","actor":null,"payload":{"entity_id":31,"state":{"mood":"content","trust":50,"coins":25}},"visibility":"private"}', NULL, 0),
 ('day_start', '{"scenario":"mystery","payload_eq":{"day":1}}', '{"action":"story_event","actor":1,"payload":{"kind":"wick_plan","text":"Old Wick watches the Hollis house from the well, and counts the days to the Reeve.","reckon":"From the first morning, Old Wick was watching the Hollis house, and counting the days to the Reeve."},"visibility":"private"}', NULL, 0),
 ('day_start', '{"scenario":"mystery","payload_eq":{"day":2}}', '{"action":"story_event","actor":null,"payload":{"kind":"quarrel","text":"In the square, before seven villagers, Tobin Marsh accuses the mill helper of selling flour on the side. Someone had told him so.","reckon":"Old Wick had whispered to Maren that you were selling flour. Maren told Tobin. That is why Tobin shouted at you in the square."},"visibility":"public"}', NULL, 0),

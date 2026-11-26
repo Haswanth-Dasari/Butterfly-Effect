@@ -7,19 +7,13 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "mock": "node dev/mock-server.mjs",
-    "test": "node --test test/*.test.js"
+    "mock": "node dev/mock-server.mjs"
   },
   "dependencies": {
-    "dotenv": "^16.4.5",
     "express": "^4.19.2",
-    "helmet": "^8.3.0",
-    "jsonwebtoken": "^9.0.2",
     "pg": "^8.12.0",
     "ws": "^8.18.0",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "supertest": "^7.3.2"
+    "dotenv": "^16.4.5",
+    "jsonwebtoken": "^9.0.2"
   }
 }

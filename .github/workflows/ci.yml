@@ -21,23 +21,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run every SQL suite on a fresh database
         run: bash ./scripts/run_tests.sh
-      - name: Run backend integration tests against PostgreSQL
-        uses: actions/setup-node@v4
-        with: { node-version: 20 }
-      - name: Install backend deps and run node:test suite
-        env:
-          PG_APP_USER: butterfly_app
-          PG_APP_PASSWORD: change_me
-          PG_GM_USER: butterfly_gm
-          PG_GM_PASSWORD: change_me
-          SESSION_SECRET: ci-session-secret-must-be-32-chars-min
-        run: |
-          psql -v ON_ERROR_STOP=1 -U postgres -d butterfly_test -f db/schema/drop_all.sql
-          psql -v ON_ERROR_STOP=1 -U postgres -d butterfly_test -f db/schema/_all.sql
-          psql -v ON_ERROR_STOP=1 -U postgres -d butterfly_test -f db/seed/_seed_all.sql
-          psql -v ON_ERROR_STOP=1 -U postgres -d butterfly_test -f db/seed/_seed_story.sql
-          psql -v ON_ERROR_STOP=1 -U postgres -d butterfly_test -c "ALTER ROLE butterfly_app PASSWORD 'change_me'" -c "ALTER ROLE butterfly_gm PASSWORD 'change_me'"
-          cd backend && npm install --no-audit --no-fund && npm test
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -49,8 +32,7 @@ jobs:
       - name: Generated story seed is in sync with slice.json
         run: |
           node db/scenarios/build_seed.mjs mystery
-          node db/scenarios/build_seed.mjs frost
-          git --no-pager diff --exit-code db/seed/05_story_mystery.sql db/seed/05_story_frost.sql
+          git --no-pager diff --exit-code db/seed/05_story_mystery.sql
       - name: Syntax check backend and demo server
         run: |
           for f in backend/src/*.js backend/src/routes/*.js backend/dev/mock-server.mjs db/scenarios/build_seed.mjs; do node --check "$f"; done

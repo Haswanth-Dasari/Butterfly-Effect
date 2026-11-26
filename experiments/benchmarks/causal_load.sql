@@ -44,11 +44,9 @@ BEGIN
 
     -- 2. Insert direct causal edges
     -- for pos > 0: effect_id = event id, cause_id = event id - 1, rule_id = 1
-    INSERT INTO event_cause (effect_branch_id, effect_id, cause_branch_id, cause_id, rule_id)
+    INSERT INTO event_cause (effect_id, cause_id, rule_id)
     SELECT
-        1,
         v_base + g,
-        1,
         v_base + g - 1,
         1
     FROM generate_series(1, v_chains * L) g
@@ -56,11 +54,9 @@ BEGIN
 
     -- 3. Insert transitive causal closure rows
     -- for every event: (event id - d, event id, d) for d = 0..pos
-    INSERT INTO causal_closure (ancestor_branch_id, ancestor_id, descendant_branch_id, descendant_id, depth)
+    INSERT INTO causal_closure (ancestor_id, descendant_id, depth)
     SELECT
-        1,
         v_base + g - d,
-        1,
         v_base + g,
         d
     FROM generate_series(1, v_chains * L) g
@@ -68,9 +64,8 @@ BEGIN
 
     -- 4. Insert causal path rows
     -- for every event: array_to_string(ARRAY(SELECT generate_series(event id - pos, event id)), '/')
-    INSERT INTO causal_path (branch_id, event_id, path)
+    INSERT INTO causal_path (event_id, path)
     SELECT
-        1,
         v_base + g,
         array_to_string(ARRAY(SELECT generate_series(v_base + g - ((g - 1) % L), v_base + g)), '/')
     FROM generate_series(1, v_chains * L) g;

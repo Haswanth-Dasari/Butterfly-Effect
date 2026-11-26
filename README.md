@@ -49,7 +49,7 @@ An in-memory server that speaks the same API (simplified rules) so you can try o
 | Folder | Contents |
 |---|---|
 | `db/schema`, `db/procedures`, `db/views`, `db/security`, `db/seed` | The database: DDL, engine, views, roles and RLS, seed village |
-| `db/tests` | 26 SQL test suites (`scripts/run_tests.ps1` / `.sh` run each on a fresh database) |
+| `db/tests` | 16 SQL test suites (`scripts/run_tests.ps1` / `.sh` run each on a fresh database) |
 | `db/demo` | Seven narrated SQL demos (first evening, ripple, Ask Why, parallel villages, tamper, rebuild) |
 | `backend/` | Node/Express API + WebSocket relay (`npm start`), plus `dev/mock-server.mjs` |
 | `frontend/` | Plain-JS single-page UI with an SVG village map (no build step) |
@@ -75,7 +75,8 @@ Each day you have **three actions**: gift, trade, steal, rumor, build, hire, set
 
 ## Verified status (honest notes)
 
-- **SQL test suites (01–26):** All 26 SQL test suites (`01_constraint_tests.sql` through `26_book_experience_tests.sql`, including the second Survival scenario `frost` and book experience) were run on a freshly rebuilt and seeded PostgreSQL 18.6 database via `scripts/run_tests.ps1` and passed (`26 passed, 0 failed`).
-- **Experiments:** Experiments 1–8 were run (`experiments/results/`). Experiments 3 (`-Quick`), 4 (`-Quick`), and 5 (`10000, 100000`) were re-run on the live partitioned `event` table (`*_before_partitioning.csv` preserved alongside updated CSVs).
-- **Database objects:** 37 tables in `public` (+ `auth.playthrough_save`), 12 triggers (+ 1 DDL event trigger), 85 functions/procedures, 6 views, and 2 materialized views.
-- **Backend and UI:** All backend and frontend JS files pass `node --check`, and the `node:test` + `supertest` integration suite (`cd backend && npm test`) passes against live PostgreSQL 18.6 (`5/5` suites). The UI includes book typography (drop caps, reader text-size control), keyboard/ARIA accessibility, `prefers-reduced-motion`, PWA manifest + offline shell (`sw.js`), `i18n.js` scaffold, and an "Under the hood" DBMS drawer (`U` key). `backend/dev/mock-server.mjs` remains a UI-only demo.
+- **Story mode:** the UI and demo server were played end to end in a headless browser. The new PostgreSQL code for it (`db/scenarios/`, three small edits to core procedures, `db/tests/14_story_slice_tests.sql`, `db/tests/15_story_nights_tests.sql`, `db/tests/16_story_climax_tests.sql`) has **not been run yet**. Push and check the GitHub Actions tab, or run `scripts/run_tests.ps1`; if suite 14 fails, the log names the exact step.
+
+- The SQL, experiments and their results were produced and run against PostgreSQL 16 during development; raw outputs are in `experiments/results/`.
+- The front end and the demo server were exercised end to end in a headless browser (join, act, end day, Evening Bell, Ask Why, Look Back, fork, compare, leaderboard, responsive layout). That test environment had no PostgreSQL, so the **new Express routes in `backend/src/routes/world.js` and the modified routes in `queries.js` have been syntax-checked but not run against a live database**. Run `scripts/setup.ps1`, `npm start` and click through once before the demo; `docs/demo_script.md` has the checklist.
+- `experiments/partitioning/exp8_partitioning.sql` is written but its numbers have not been produced yet; run `run_experiment8.ps1` and paste the table into report §14.
