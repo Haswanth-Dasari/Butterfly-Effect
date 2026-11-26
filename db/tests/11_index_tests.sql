@@ -13,7 +13,7 @@ BEGIN
     FROM pg_class c
     JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = 'public'
-      AND c.relkind = 'i'
+      AND c.relkind IN ('i', 'I')
       AND c.relname IN (
           'event_branch_tick_idx',
           'event_branch_event_idx',
@@ -35,7 +35,7 @@ BEGIN
     JOIN pg_namespace n ON n.oid = c.relnamespace
     JOIN pg_index i ON i.indexrelid = c.oid
     WHERE n.nspname = 'public'
-      AND c.relkind = 'i'
+      AND c.relkind IN ('i', 'I')
       AND c.relname IN ('scheduled_pending_idx', 'entity_state_open_idx')
       AND i.indpred IS NOT NULL;
 
@@ -48,7 +48,7 @@ BEGIN
     JOIN pg_namespace n ON n.oid = c.relnamespace
     JOIN pg_index i ON i.indexrelid = c.oid
     WHERE n.nspname = 'public'
-      AND c.relkind = 'i'
+      AND c.relkind IN ('i', 'I')
       AND c.relname IN (
           'event_branch_tick_idx',
           'event_branch_event_idx',
@@ -78,7 +78,7 @@ BEGIN
         v_plan := v_plan || ' ' || r."QUERY PLAN";
     END LOOP;
 
-    IF position('event_branch_tick_idx' IN v_plan) > 0 THEN
+    IF position('event_branch_tick_idx' IN v_plan) > 0 OR position('event_b1_branch_id_tick_idx' IN v_plan) > 0 THEN
         RAISE NOTICE 'PASS: plan uses event_branch_tick_idx';
     ELSE
         RAISE EXCEPTION 'FAIL: plan does not use event_branch_tick_idx (plan: %)', v_plan;
@@ -206,7 +206,7 @@ BEGIN
     SELECT count(*) INTO v_count
     FROM pg_class c
     JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = 'public' AND c.relkind = 'i';
+    WHERE n.nspname = 'public' AND c.relkind IN ('i', 'I') AND NOT c.relispartition;
 
     INSERT INTO idx_test_ctx (k, v) VALUES ('pre_drop_count', v_count);
 END $$;
@@ -224,7 +224,7 @@ BEGIN
     SELECT count(*) INTO v_post
     FROM pg_class c
     JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = 'public' AND c.relkind = 'i';
+    WHERE n.nspname = 'public' AND c.relkind IN ('i', 'I') AND NOT c.relispartition;
 
     IF (v_pre - v_post) <> 9 THEN
         RAISE EXCEPTION 'FAIL: drop script index count difference is % (expected 9)', (v_pre - v_post);
@@ -257,7 +257,7 @@ BEGIN
     FROM pg_class c
     JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = 'public'
-      AND c.relkind = 'i'
+      AND c.relkind IN ('i', 'I')
       AND c.relname IN (
           'event_branch_tick_idx',
           'event_branch_event_idx',

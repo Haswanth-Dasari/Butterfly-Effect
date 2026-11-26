@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Butterfly Effect — Author &amp; Scenario Validator</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="author-page">
+  <main style="max-width: 780px; margin: 2rem auto; padding: 1.5rem;">
+    <h1>Scenario Author Validator</h1>
+    <p>Checks PostgreSQL scenario tables for unreachable beats, impossible ending conditions, and orphan clues.</p>
+    <div style="display:flex; gap:0.75rem; align-items:center; margin: 1rem 0;">
+      <select id="scenarioSelect"></select>
+      <button id="validateBtn" type="button">Run SQL Validator</button>
+      <a href="index.html">Back to Alderbrook</a>
+    </div>
+    <div id="validatorSummary"></div>
+    <table id="issuesTable" style="width:100%; border-collapse:collapse; margin-top:1rem;">
+      <thead>
+        <tr><th align="left">Severity</th><th align="left">Check</th><th align="left">Target</th><th align="left">Detail</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+  <script src="js/author.js"></script>
+</body>
+</html>

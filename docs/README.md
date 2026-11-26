@@ -10,3 +10,5 @@
 | `story/01_who_burned_the_mill.md` | The full story bible (spoilers: designer's eyes only) |
 | `story/02_slice_as_built.md` | How the playable opening runs on the engine, and what is not built yet |
 | `screenshots/` | UI screenshots used in the README and slides |
+
+> **TODO:** Replace `docs/slides/Butterfly_Effect_Slides.pptx` and refresh `docs/report/Butterfly_Effect_Report.docx` when updated binary files are provided.

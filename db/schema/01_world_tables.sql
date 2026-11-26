@@ -24,3 +24,14 @@ CREATE TABLE item (
     item_id SERIAL PRIMARY KEY,
     name TEXT NOT NULL UNIQUE
 );
+
+CREATE INDEX actor_name_trgm_idx ON actor USING GIN (name gin_trgm_ops);
+
+CREATE TABLE relationship (
+    actor_a INT NOT NULL REFERENCES actor,
+    actor_b INT NOT NULL REFERENCES actor,
+    kind TEXT NOT NULL CHECK (kind IN ('kin', 'friend', 'neighbor', 'guild', 'rival')),
+    strength INT NOT NULL DEFAULT 1 CHECK (strength BETWEEN 1 AND 5),
+    PRIMARY KEY (actor_a, actor_b),
+    CHECK (actor_a <> actor_b)
+);

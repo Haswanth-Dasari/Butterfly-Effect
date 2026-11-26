@@ -18,7 +18,7 @@ DECLARE
     r RECORD;
 BEGIN
     FOR r IN
-        SELECT p.oid::regprocedure AS proc_name
+        SELECT p.oid::regprocedure AS proc_name, p.prokind
         FROM pg_proc p
         JOIN pg_namespace n ON n.oid = p.pronamespace
         WHERE n.nspname = 'public'
@@ -30,7 +30,11 @@ BEGIN
                 AND d.deptype = 'e'
           )
     LOOP
-        EXECUTE 'REVOKE ALL ON FUNCTION ' || r.proc_name || ' FROM PUBLIC';
+        IF r.prokind = 'p' THEN
+            EXECUTE 'REVOKE ALL ON PROCEDURE ' || r.proc_name || ' FROM PUBLIC';
+        ELSE
+            EXECUTE 'REVOKE ALL ON FUNCTION ' || r.proc_name || ' FROM PUBLIC';
+        END IF;
     END LOOP;
 END;
 $$;

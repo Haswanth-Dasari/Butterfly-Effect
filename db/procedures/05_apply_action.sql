@@ -32,12 +32,13 @@ LANGUAGE plpgsql
 AS $$
 DECLARE
     v_actor_id INT;
+    v_action_type TEXT;
     v_payload JSONB;
     v_target_actor INT;
     v_inserted INT := 0;
 BEGIN
-    SELECT actor_id, payload
-    INTO v_actor_id, v_payload
+    SELECT actor_id, action_type, payload
+    INTO v_actor_id, v_action_type, v_payload
     FROM event
     WHERE event_id = p_event;
 
@@ -64,6 +65,13 @@ BEGIN
         WHERE a_id IS NOT NULL
         ON CONFLICT DO NOTHING;
         GET DIAGNOSTICS v_inserted = ROW_COUNT;
+
+        IF v_action_type = 'rumor' AND v_actor_id IS NOT NULL THEN
+            INSERT INTO event_witness (event_id, actor_id)
+            SELECT p_event, pr.actor_id
+            FROM propagate_rumor(v_actor_id, 2, 2) pr
+            ON CONFLICT DO NOTHING;
+        END IF;
     ELSIF p_visibility = 'public' THEN
         INSERT INTO event_witness (event_id, actor_id)
         SELECT p_event, actor_id

@@ -24,12 +24,15 @@ emit(`INSERT INTO action_type (action_type, description) VALUES
 ('story_choice', 'Story: the protagonist makes a choice in a scene'),
 ('story_event', 'Story: something happens in the village'),
 ('story_enter', 'Story: a character enters the village'),
-('discover', 'Story: the protagonist discovers a clue');\n`);
+('discover', 'Story: the protagonist discovers a clue')
+ON CONFLICT (action_type) DO NOTHING;\n`);
 
 // new characters (they get a state row only when the story brings them in)
-emit(`INSERT INTO actor (actor_id, name, kind, job, home_id) VALUES`);
-emit(S.actors.map((a) => `(${a.id}, ${q(a.name)}, 'villager', ${q(a.job)}, NULL)`).join(',\n') + ';');
-emit(`SELECT setval(pg_get_serial_sequence('actor', 'actor_id'), (SELECT max(actor_id) FROM actor));\n`);
+if (S.actors?.length) {
+  emit(`INSERT INTO actor (actor_id, name, kind, job, home_id) VALUES`);
+  emit(S.actors.map((a) => `(${a.id}, ${q(a.name)}, 'villager', ${q(a.job)}, NULL)`).join(',\n') + '\nON CONFLICT (actor_id) DO NOTHING;');
+  emit(`SELECT setval(pg_get_serial_sequence('actor', 'actor_id'), (SELECT max(actor_id) FROM actor));\n`);
+}
 
 const sc = S.scenario;
 emit(`INSERT INTO scenario (scenario_key, title, tagline, genre, protagonist_id, slice_end_day, cold_open, goal, deadline_day) VALUES
@@ -89,8 +92,8 @@ function effectFromOp(op) {
 const pushRule = (trigger, cond, op) => rules.push({ trigger, cond, eff: effectFromOp(op), why: op.why || null });
 
 // story_start: base state first, then trait bonuses
-rules.push({ trigger: 'story_start', cond: null, eff: effectFromOp({ entity: 'player', set: sc.start_state }), why: null });
-for (const r of S.start_rules || []) for (const op of r.effects) pushRule('story_start', condFrom({}, r.when), op);
+rules.push({ trigger: 'story_start', cond: { scenario: sc.key }, eff: effectFromOp({ entity: 'player', set: sc.start_state }), why: null });
+for (const r of S.start_rules || []) for (const op of r.effects) pushRule('story_start', condFrom({ scenario: sc.key }, r.when), op);
 
 // day events (public text + effects)
 for (const de of S.day_events) {

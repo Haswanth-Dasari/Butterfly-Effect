@@ -15,6 +15,8 @@ import { coldOpen } from './coldopen.js';
 import { createStoryPanel, createBoardPanel } from './story.js';
 import { openAlmanac } from './almanac.js';
 import { buildStoryShelf } from './storystart.js';
+import { createHoodDrawer } from './hood.js';
+import { createSettingsPanel } from './settings.js';
 
 const BUTTERFLY = `<g class="bf"><path d="M32 30 C14 8 2 16 8 30 C10 40 22 42 32 34z" fill="#f2b84b" stroke="#7a4a10" stroke-width="1.4"/>
 <path d="M32 34 C20 40 14 54 24 56 C30 57 33 46 32 34z" fill="#ff7a3d" stroke="#7a4a10" stroke-width="1.4"/>
@@ -351,5 +353,40 @@ async function switchBranch(branchId) {
   } catch (err) { toast(flavor(err), 'bad'); }
 }
 function openFork(day) { selectTab('worlds'); panels.worlds.setForkDay(day ?? store.tick); }
+
+// Phase 4: Under-the-hood DBMS drawer, Settings panel, keyboard shortcuts, and PWA shell registration.
+const hood = createHoodDrawer();
+const settings = createSettingsPanel();
+document.body.append(hood.el, settings.el);
+
+const btnHood = document.getElementById('btn-hood');
+if (btnHood) {
+  btnHood.onclick = () => {
+    hood.toggle();
+    btnHood.setAttribute('aria-expanded', String(!hood.el.classList.contains('hidden')));
+  };
+}
+const btnSettings = document.getElementById('btn-settings');
+if (btnSettings) {
+  btnSettings.onclick = () => {
+    settings.toggle();
+    btnSettings.setAttribute('aria-expanded', String(!settings.el.classList.contains('hidden')));
+  };
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'u' || e.key === 'U') btnHood?.click();
+  if (e.key === 'Escape') {
+    hood.el.classList.add('hidden');
+    settings.el.classList.add('hidden');
+    btnHood?.setAttribute('aria-expanded', 'false');
+    btnSettings?.setAttribute('aria-expanded', 'false');
+  }
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 
 init();

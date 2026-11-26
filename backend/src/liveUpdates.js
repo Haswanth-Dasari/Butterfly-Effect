@@ -5,12 +5,8 @@ import { createListenerClient, gmPool } from './db.js';
 
 /**
  * Relays db/procedures/13_live_updates.sql's pg_notify('world_updates', ...)
- * to connected browsers over WebSocket — but only to a browser whose actor
- * actually witnessed that event. The trigger itself does not decide
- * visibility (see the comment in that file); this is where that decision
- * gets made, by checking event_witness directly on the game-master
- * connection (which can see every witness row, bypassing RLS, precisely
- * so it can decide who else gets to see it).
+ * to connected browsers over WebSocket — only to actors who witnessed that event.
+ * Supports reconnect catch-up via `?since_event_id=<cursor>`.
  */
 export function attachLiveUpdates(httpServer) {
   const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
@@ -18,21 +14,45 @@ export function attachLiveUpdates(httpServer) {
   /** @type {Map<import('ws').WebSocket, {actorId: number, branchId: number}>} */
   const clients = new Map();
 
-  wss.on('connection', (socket, req) => {
+  wss.on('connection', async (socket, req) => {
     const url = new URL(req.url, 'http://localhost');
     const token = url.searchParams.get('token');
+    let claim;
     try {
-      const claim = jwt.verify(token, process.env.SESSION_SECRET);
+      claim = jwt.verify(token, process.env.SESSION_SECRET);
       clients.set(socket, { actorId: claim.actorId, branchId: claim.branchId });
     } catch {
       socket.close(4001, 'invalid or missing token');
       return;
     }
     socket.on('close', () => clients.delete(socket));
+
+    const sinceRaw = url.searchParams.get('since_event_id');
+    if (sinceRaw !== null && /^\d+$/.test(sinceRaw)) {
+      const sinceId = Number(sinceRaw);
+      try {
+        const { rows } = await gmPool.query(
+          `SELECT e.branch_id, e.event_id, e.tick, e.action_type, e.payload
+             FROM event e
+             JOIN event_witness w ON w.branch_id = e.branch_id AND w.event_id = e.event_id
+            WHERE e.branch_id = $1
+              AND w.actor_id = $2
+              AND e.event_id > $3
+            ORDER BY e.event_id ASC
+            LIMIT 100`,
+          [claim.branchId, claim.actorId, sinceId]
+        );
+        for (const r of rows) {
+          if (socket.readyState === socket.OPEN) {
+            socket.send(JSON.stringify({ type: 'event', catchup: true, ...r }));
+          }
+        }
+      } catch (err) {
+        console.error('live-updates catchup error', err.message);
+      }
+    }
   });
 
-  // One dedicated LISTEN connection; if it drops (DB restart, network blip) we
-  // reconnect with back-off so live ripples come back without restarting the app.
   let listener;
   const startListener = (attempt = 0) => {
     listener = createListenerClient();
@@ -52,18 +72,14 @@ export function attachLiveUpdates(httpServer) {
     }
     const { branch_id, event_id } = update;
 
-    // Find which of the currently connected actors, on this branch,
-    // witnessed this event. One query for every connected client avoids an
-    // N+1 against the pool; it is still cheap because event_witness is
-    // indexed on (actor_id, event_id) (db/security's RLS index).
     const candidateActorIds = [...clients.values()]
       .filter((c) => c.branchId === branch_id)
       .map((c) => c.actorId);
     if (candidateActorIds.length === 0) return;
 
     const { rows } = await gmPool.query(
-      'SELECT actor_id FROM event_witness WHERE event_id = $1 AND actor_id = ANY($2::int[])',
-      [event_id, candidateActorIds]
+      'SELECT actor_id FROM event_witness WHERE branch_id = $1 AND event_id = $2 AND actor_id = ANY($3::int[])',
+      [branch_id, event_id, candidateActorIds]
     );
     const witnessed = new Set(rows.map((r) => r.actor_id));
     if (witnessed.size === 0) return;

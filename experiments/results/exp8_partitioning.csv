@@ -1,0 +1,15 @@
+query_name,layout,rows_in_table,exec_ms,relations_scanned,partitions_scanned
+"Q1 one branch, ticks 100-199",event_by_branch,400000,2.335,1,1
+"Q1 one branch, ticks 100-199",event_by_tick,400000,1.947,1,1
+"Q1 one branch, ticks 100-199",event_flat,400000,2.106,1,0
+"Q2 one branch, all history",event_by_branch,400000,22.851,1,1
+"Q2 one branch, all history",event_by_tick,400000,49.521,10,10
+"Q2 one branch, all history",event_flat,400000,38.016,1,0
+"Q3 all branches, ticks 900-999",event_by_branch,400000,38.345,8,8
+"Q3 all branches, ticks 900-999",event_by_tick,400000,27.482,1,1
+"Q3 all branches, ticks 900-999",event_flat,400000,29.424,1,0
+"Q4 all branches, all history",event_by_branch,400000,83.116,8,8
+"Q4 all branches, all history",event_by_tick,400000,80.053,10,10
+"Q4 all branches, all history",event_flat,400000,75.923,1,0
+Q5 retire branch 7 (rows removed: 50000),event_by_branch,50000,26.501,0,1
+Q5 retire branch 7 (rows removed: 50000),event_flat,50000,1188.716,1,0

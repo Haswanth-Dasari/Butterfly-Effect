@@ -1,0 +1,16 @@
+{
+  "name": "Butterfly Effect — Who Burned the Mill?",
+  "short_name": "Butterfly Effect",
+  "description": "A database-driven interactive story where PostgreSQL is the engine and source of truth.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#090d15",
+  "theme_color": "#090d15",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%A6%8B%3C/text%3E%3C/svg%3E",
+      "sizes": "64x64",
+      "type": "image/svg+xml"
+    }
+  ]
+}

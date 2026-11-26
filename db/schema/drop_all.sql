@@ -1,4 +1,46 @@
 -- DEVELOPMENT ONLY. Destroys all data.
+DROP FUNCTION IF EXISTS village_belief_as_of CASCADE;
+DROP FUNCTION IF EXISTS bitemporal_entity_state CASCADE;
+DROP TABLE IF EXISTS item_state, place_state, actor_state CASCADE;
+DROP FUNCTION IF EXISTS validate_scenario CASCADE;
+DROP FUNCTION IF EXISTS story_editions CASCADE;
+DROP FUNCTION IF EXISTS story_turn_back CASCADE;
+DROP FUNCTION IF EXISTS npc_memory CASCADE;
+DROP FUNCTION IF EXISTS story_character_sheet CASCADE;
+DROP FUNCTION IF EXISTS story_journal_entries CASCADE;
+DROP FUNCTION IF EXISTS story_chapters CASCADE;
+DROP FUNCTION IF EXISTS story_bookshelf CASCADE;
+DROP TABLE IF EXISTS auth.playthrough_save CASCADE;
+DROP SCHEMA IF EXISTS auth CASCADE;
+DROP FUNCTION IF EXISTS authenticate_user CASCADE;
+DROP FUNCTION IF EXISTS register_user CASCADE;
+DROP TABLE IF EXISTS app_user CASCADE;
+DROP FUNCTION IF EXISTS lab_buy_loaf_naive CASCADE;
+DROP FUNCTION IF EXISTS lab_reset_loaves CASCADE;
+DROP TABLE IF EXISTS lab_loaf CASCADE;
+DROP FUNCTION IF EXISTS explain_hot_function CASCADE;
+DROP VIEW IF EXISTS v_slow_queries CASCADE;
+DROP FUNCTION IF EXISTS get_slow_queries CASCADE;
+DROP FUNCTION IF EXISTS mv_staleness CASCADE;
+DROP TABLE IF EXISTS mv_refresh_log CASCADE;
+DROP FUNCTION IF EXISTS lock_advisory_demo CASCADE;
+DROP PROCEDURE IF EXISTS batch_advance_days CASCADE;
+DROP EVENT TRIGGER IF EXISTS audit_ddl_events;
+DROP FUNCTION IF EXISTS audit_ddl_command CASCADE;
+DROP FUNCTION IF EXISTS audit_bulk_story_load CASCADE;
+DROP TABLE IF EXISTS audit_log CASCADE;
+DROP FUNCTION IF EXISTS propagate_rumor CASCADE;
+DROP FUNCTION IF EXISTS search_actors_fuzzy CASCADE;
+DROP FUNCTION IF EXISTS search_journal CASCADE;
+DROP FUNCTION IF EXISTS retire_branch CASCADE;
+DROP FUNCTION IF EXISTS create_branch_partition CASCADE;
+DROP FUNCTION IF EXISTS fill_causal_path_branch CASCADE;
+DROP FUNCTION IF EXISTS fill_causal_closure_branches CASCADE;
+DROP FUNCTION IF EXISTS fill_scheduled_effect_source_branch CASCADE;
+DROP FUNCTION IF EXISTS fill_event_witness_branch CASCADE;
+DROP FUNCTION IF EXISTS fill_event_cause_branches CASCADE;
+DROP FUNCTION IF EXISTS record_migration CASCADE;
+DROP TABLE IF EXISTS schema_migrations CASCADE;
 DROP FUNCTION IF EXISTS story_reckoning CASCADE;
 DROP FUNCTION IF EXISTS story_resolve CASCADE;
 DROP FUNCTION IF EXISTS story_on_day_start CASCADE;
@@ -64,6 +106,7 @@ DROP VIEW IF EXISTS v_village_mood, v_player_butterfly, v_action_scores;
 DROP TABLE IF EXISTS causal_closure, causal_path CASCADE;
 
 DROP TABLE IF EXISTS
+    relationship,
     scheduled_effect,
     snapshot,
     entity_state,

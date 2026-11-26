@@ -20,7 +20,16 @@ Every database topic in the project documentation (section 17), mapped to the fi
 | 17.14 | Roles, privileges, row-level security | `db/security/03_privileges.sql`, `db/security/04_app_roles.sql` | `db/tests/09_security_tests.sql` | — |
 | 17.15 | Durability, recovery, backup, PITR | `experiments/recovery/` | `db/tests/10_recovery_tests.sql` | Experiment 7: `experiments/results/exp7a_rebuild.csv`, `experiments/results/exp7b_crash.csv`, `experiments/results/exp7c_pitr.csv`, `experiments/results/exp7d_mvcc.csv` |
 | 17.16 | Scheduled work, queues, LISTEN/NOTIFY | `db/procedures/07_advance_day.sql`, `db/procedures/13_live_updates.sql`, `backend/src/liveUpdates.js` | `db/tests/13_live_update_tests.sql` | — |
-| 17.17 | Partitioning | `experiments/partitioning/exp8_partitioning.sql` | — | Experiment 8: `experiments/partitioning/run_experiment8.ps1` (writes `experiments/results/exp8_partitioning.csv` when run) |
+| 17.17 | Partitioning (live `event` table `BY LIST (branch_id)` + `retire_branch`) | `db/schema/02_engine_tables.sql`, `db/procedures/10_branching.sql`, `experiments/partitioning/exp8_partitioning.sql` | `db/tests/18_partitioning_tests.sql` | Experiment 8: `experiments/results/exp8_partitioning.csv` |
+| 17.18 | Schema evolution (versioned migrations + checksums) | `db/schema/09_migrations.sql`, `db/migrations/`, `scripts/migrate.ps1` | `db/tests/17_migrations_tests.sql` | — |
+| 17.19 | Full-text search (`tsvector` + GIN) & fuzzy match (`pg_trgm`) | `db/scenarios/01_story_schema.sql`, `db/procedures/14_fts_search.sql` | `db/tests/19_fts_search_tests.sql` | — |
+| 17.20 | Social graph traversal & cycle protection (BFS recursive CTE) | `db/schema/01_world_tables.sql`, `db/procedures/15_rumour_graph.sql`, `db/procedures/05_apply_action.sql` | `db/tests/20_rumour_graph_tests.sql` | — |
+| 17.21 | Trigger variety (transition tables `REFERENCING NEW TABLE`, DDL event trigger) | `db/schema/10_audit.sql` | `db/tests/21_audit_triggers_tests.sql` | — |
+| 17.22 | Procedures with `COMMIT`, advisory locks, `CONCURRENTLY` MV refresh & staleness | `db/procedures/16_batch_procedures.sql`, `db/views/02_daily_views.sql` | `db/tests/22_procedures_mv_tests.sql` | — |
+| 17.23 | Query observability (`pg_stat_statements`, `EXPLAIN JSON`, story partial/expression indexes) | `db/views/04_observability.sql`, `db/scenarios/01_story_schema.sql`, `backend/src/routes/admin.js` | `db/tests/23_observability_tests.sql` | — |
+| 17.24 | Live isolation lab (`READ COMMITTED` vs `SERIALIZABLE`) | `db/procedures/17_isolation_lab.sql`, `backend/src/routes/admin.js` | `experiments/lab/selftest.sql` | Experiment 1: `experiments/results/exp1_last_loaf.csv` |
+| 17.25 | Database authentication (`pgcrypto crypt()`) & ownership RLS (`auth.playthrough_save`) | `db/security/06_accounts_rls.sql` | `db/tests/24_accounts_rls_tests.sql` | — |
+| 17.26 | Declarative typed FKs (`actor_state`, `place_state`, `item_state`) & bitemporal saves | `db/schema/11_typed_entity_state.sql`, `db/procedures/18_bitemporal.sql` | `db/tests/25_typed_fk_bitemporal_tests.sql` | — |
 
 ## Story engine (scenario packs)
 
@@ -35,6 +44,7 @@ Every database topic in the project documentation (section 17), mapped to the fi
 | Fog of knowledge in play (witnessed vs hidden events) | `db/procedures/05_apply_action.sql`, `db/scenarios/02_story_functions.sql` | `db/tests/14_story_slice_tests.sql` |
 | Case Board and Compass computed in SQL | `db/scenarios/02_story_functions.sql` (`story_board`, `story_compass`) | `db/tests/14_story_slice_tests.sql` |
 | API and UI | `backend/src/routes/story.js`, `frontend/js/story.js`, `frontend/js/storystart.js`, `frontend/js/almanac.js` | `scripts/ui_smoke_test.py` |
+| Book experience (bookshelf, chapters, journal, export, character sheet, NPC memory, turn-back, validator) | `db/scenarios/03_book_functions.sql`, `db/scenarios/frost/slice.json`, `db/seed/05_story_frost.sql`, `frontend/author.html`, `frontend/js/author.js` | `db/tests/26_book_experience_tests.sql` |
 
 ## Application layer (not a syllabus topic, but part of the system)
 
@@ -47,6 +57,7 @@ Every database topic in the project documentation (section 17), mapped to the fi
 | Time slider (Look Back) | `frontend/js/timeline.js` |
 | Parallel villages UI | `frontend/js/worlds.js` |
 | Evening Bell, leaderboard | `frontend/js/main.js`, `frontend/js/village.js` |
+| Book layout, accessibility, PWA shell, i18n, settings & Under-the-hood DBMS drawer | `frontend/index.html`, `frontend/css/style.css`, `frontend/manifest.json`, `frontend/sw.js`, `frontend/js/i18n.js`, `frontend/js/hood.js`, `frontend/js/settings.js` |
 | Database-free demo server | `backend/dev/mock-server.mjs` |
 
 ## Submission checklist (project doc §20.4)
@@ -55,7 +66,7 @@ Every database topic in the project documentation (section 17), mapped to the fi
 |---|---|
 | ER diagram and mapped relational schema | `docs/er/er-diagram.md`, `db/schema/` |
 | Functional dependencies and normalization proof | `docs/er/normalization.md` |
-| Full DDL, ≥5 triggers, ≥3 stored procedures, several views/MVs | `db/schema/`, `db/procedures/`, `db/views/` (6 triggers, 46 functions, 1 view + 2 materialized views) |
+| Full DDL, ≥5 triggers, ≥3 stored procedures, several views/MVs | `db/schema/`, `db/procedures/`, `db/views/` (12 triggers + 1 DDL event trigger, 85 functions/procedures, 37 tables in `public` + `auth.playthrough_save`, 6 views + 2 materialized views) |
 | Indexes with before/after benchmarks | `experiments/results/exp5_index_queries.csv` |
 | Isolation, deadlock and tamper experiments | `experiments/results/exp1_last_loaf.csv`, `experiments/results/exp2_deadlock.csv`, `db/tests/02_event_store_tests.sql` |
 | Roles and RLS demo | `db/tests/09_security_tests.sql`, `db/demo/` |

@@ -465,9 +465,9 @@ CSV file: `experiments/results/exp7d_mvcc.csv`
 ### Results
 | scenario | days | calls | events | generation_ms | ms_per_day | rebuild_projections_ms |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| single_small | | | | | | |
-| single_large | | | | | | |
-| chunked_large | | | | | | |
+| single_small | 200 | 1 | 2604 | 927.21 | 4.64 | 208.91 |
+| single_large | 800 | 1 | 10404 | 10922.65 | 13.65 | 1930.89 |
+| chunked_large | 800 | 16 | 10404 | 5177.57 | 6.47 | 1895.85 |
 
 ---
 
@@ -504,4 +504,21 @@ powershell -ExecutionPolicy Bypass -File experiments/partitioning/run_experiment
 Linux/macOS: `PGPASSWORD=... ./experiments/partitioning/run_experiment8.sh 400000`
 
 Output: a printed table, a pruning plan, and `experiments/results/exp8_partitioning.csv`.
-Expected shape of the result: Q1/Q2 scan **1** partition on `event_by_branch` (vs 1 big table), Q3 scans only the last tick partition on `event_by_tick`, Q4 (no filter) scans all of them, and Q5 shows `DROP PARTITION` taking milliseconds where `DELETE` must visit and then vacuum every row.
+
+### Results (400,000 events)
+| query_name | layout | rows_in_table | exec_ms | relations_scanned | partitions_scanned |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Q1 one branch, ticks 100-199 | event_by_branch | 400000 | 2.335 | 1 | 1 |
+| Q1 one branch, ticks 100-199 | event_by_tick | 400000 | 1.947 | 1 | 1 |
+| Q1 one branch, ticks 100-199 | event_flat | 400000 | 2.106 | 1 | 0 |
+| Q2 one branch, all history | event_by_branch | 400000 | 22.851 | 1 | 1 |
+| Q2 one branch, all history | event_by_tick | 400000 | 49.521 | 10 | 10 |
+| Q2 one branch, all history | event_flat | 400000 | 38.016 | 1 | 0 |
+| Q3 all branches, ticks 900-999 | event_by_branch | 400000 | 38.345 | 8 | 8 |
+| Q3 all branches, ticks 900-999 | event_by_tick | 400000 | 27.482 | 1 | 1 |
+| Q3 all branches, ticks 900-999 | event_flat | 400000 | 29.424 | 1 | 0 |
+| Q4 all branches, all history | event_by_branch | 400000 | 83.116 | 8 | 8 |
+| Q4 all branches, all history | event_by_tick | 400000 | 80.053 | 10 | 10 |
+| Q4 all branches, all history | event_flat | 400000 | 75.923 | 1 | 0 |
+| Q5 retire branch 7 (rows removed: 50000) | event_by_branch | 50000 | 26.501 | 0 | 1 |
+| Q5 retire branch 7 (rows removed: 50000) | event_flat | 50000 | 1188.716 | 1 | 0 |
