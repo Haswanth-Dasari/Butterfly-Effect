@@ -32,6 +32,9 @@ jobs:
           PG_GM_PASSWORD: change_me
           SESSION_SECRET: ci-session-secret-must-be-32-chars-min
         run: |
+          psql -v ON_ERROR_STOP=1 -U postgres -d butterfly_test -f db/schema/drop_all.sql
+          psql -v ON_ERROR_STOP=1 -U postgres -d butterfly_test -f db/schema/_all.sql
+          psql -v ON_ERROR_STOP=1 -U postgres -d butterfly_test -f db/seed/_seed_all.sql
           psql -v ON_ERROR_STOP=1 -U postgres -d butterfly_test -f db/seed/_seed_story.sql
           psql -v ON_ERROR_STOP=1 -U postgres -d butterfly_test -c "ALTER ROLE butterfly_app PASSWORD 'change_me'" -c "ALTER ROLE butterfly_gm PASSWORD 'change_me'"
           cd backend && npm install --no-audit --no-fund && npm test
