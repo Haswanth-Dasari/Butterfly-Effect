@@ -23,9 +23,8 @@ LANGUAGE sql
 STABLE
 AS $$
     SELECT count(*)::int
-    FROM event
-    WHERE branch_id = p_branch
-      AND actor_id = p_actor
+    FROM lineage_events(p_branch, 9223372036854775807)
+    WHERE actor_id = p_actor
       AND tick = p_tick
       AND (action_type IN ('gift', 'trade', 'steal', 'rumor', 'build', 'hire', 'set_price', 'help_harvest', 'sabotage', 'feast')
            OR (action_type = 'story_choice' AND payload @> '{"cost":1}'::jsonb));
@@ -39,9 +38,8 @@ STABLE
 AS $$
     SELECT EXISTS (
         SELECT 1
-        FROM event e
-        WHERE e.branch_id = p_branch
-          AND e.actor_id = p_actor
+        FROM lineage_events(p_branch, 9223372036854775807) e
+        WHERE e.actor_id = p_actor
           AND e.action_type = 'story_choice'
           AND e.payload ->> 'beat' = split_part(p_spec, ':', 1)
           AND (position(':' IN p_spec) = 0 OR e.payload ->> 'option' = split_part(p_spec, ':', 2))
@@ -70,8 +68,8 @@ BEGIN
     END IF;
 
     SELECT count(*) INTO v_picks
-    FROM event
-    WHERE branch_id = p_branch AND actor_id = p_actor
+    FROM lineage_events(p_branch, 9223372036854775807)
+    WHERE actor_id = p_actor
       AND action_type = 'story_choice' AND payload ->> 'beat' = p_beat;
     IF v_picks >= b.max_picks THEN
         RETURN FALSE;
@@ -198,8 +196,8 @@ AS $$
                WHERE cl.link_key = l.link_key
                  AND cl.clue_key IN (
                      SELECT e.payload ->> 'clue'
-                     FROM event e
-                     WHERE e.branch_id = p_branch AND e.actor_id = p_actor
+                     FROM lineage_events(p_branch, 9223372036854775807) e
+                     WHERE e.actor_id = p_actor
                        AND e.action_type = 'discover' AND e.tick <= p_upto_tick
                  )
            ), 0)
@@ -245,8 +243,8 @@ BEGIN
     FROM clue c
     JOIN (
         SELECT e.payload ->> 'clue' AS clue_key, min(e.tick) AS tick
-        FROM event e
-        WHERE e.branch_id = p_branch AND e.actor_id = p_actor AND e.action_type = 'discover'
+        FROM lineage_events(p_branch, 9223372036854775807) e
+        WHERE e.actor_id = p_actor AND e.action_type = 'discover'
         GROUP BY 1
     ) d ON d.clue_key = c.clue_key;
 
@@ -343,8 +341,8 @@ BEGIN
     SELECT COALESCE(jsonb_agg(jsonb_build_object(
                'beat_key', b.beat_key, 'title', b.title, 'body', b.body, 'phase', b.phase,
                'costs_action', b.costs_action, 'focus', b.focus,
-               'picks_left', b.max_picks - (SELECT count(*) FROM event e
-                                            WHERE e.branch_id = p_branch AND e.actor_id = p_actor
+               'picks_left', b.max_picks - (SELECT count(*) FROM lineage_events(p_branch, 9223372036854775807) e
+                                            WHERE e.actor_id = p_actor
                                               AND e.action_type = 'story_choice' AND e.payload ->> 'beat' = b.beat_key),
                'options', (SELECT COALESCE(jsonb_agg(jsonb_build_object('key', o.option_key, 'label', o.label) ORDER BY o.ord), '[]'::jsonb)
                            FROM story_option o
@@ -361,10 +359,10 @@ BEGIN
                'label', o.label, 'result', o.result_text, 'costs_action', b.costs_action
            ) ORDER BY e.event_id), '[]'::jsonb)
     INTO v_done
-    FROM event e
+    FROM lineage_events(p_branch, 9223372036854775807) e
     JOIN story_beat b ON b.beat_key = e.payload ->> 'beat'
     JOIN story_option o ON o.beat_key = b.beat_key AND o.option_key = e.payload ->> 'option'
-    WHERE e.branch_id = p_branch AND e.actor_id = p_actor AND e.action_type = 'story_choice';
+    WHERE e.actor_id = p_actor AND e.action_type = 'story_choice';
 
     SELECT jsonb_build_object('key', se.ending_key, 'title', se.title, 'text', se.text)
     INTO v_ending
@@ -406,6 +404,7 @@ DECLARE
     v_branch INT;
     v_n INT;
     v_ev event;
+    v_snapshot_count INT;
 BEGIN
     SELECT * INTO sc FROM scenario WHERE scenario_key = p_scenario;
     IF NOT FOUND THEN
@@ -415,14 +414,28 @@ BEGIN
         RAISE EXCEPTION 'unknown trait';
     END IF;
 
+    -- Ensure the main branch has been seeded with a snapshot for forking
     SELECT branch_id INTO v_main FROM branch WHERE name = 'main' AND parent_id IS NULL;
-    SELECT min(event_id) INTO v_world FROM event WHERE branch_id = v_main AND action_type = 'world_start';
-    IF v_world IS NULL THEN
+    IF v_main IS NULL THEN
         RAISE EXCEPTION 'the world has not been seeded';
     END IF;
 
+    -- Verify a baseline snapshot exists on the main branch for fork replay
+    SELECT count(*) INTO v_snapshot_count
+    FROM snapshot
+    WHERE branch_id = v_main AND tick = 0;
+
+    IF v_snapshot_count = 0 THEN
+        RAISE EXCEPTION 'no baseline snapshot exists; run db/seed/03_initial_state.sql to create one';
+    END IF;
+
+    SELECT min(event_id) INTO v_world FROM event WHERE branch_id = v_main AND action_type = 'world_start';
+    IF v_world IS NULL THEN
+        RAISE EXCEPTION 'the world has not been seeded (no world_start event)';
+    END IF;
+
     SELECT count(*) INTO v_n FROM playthrough;
-    v_branch := fork_branch(v_main, v_world, 'story: ' || sc.title || ' #' || (v_n + 1), 'replay');
+    v_branch := fork_branch(v_main, v_world, 'story: ' || sc.title || ' #' || (v_n + 1), 'snapshot_delta');
 
     INSERT INTO playthrough (branch_id, scenario_key, actor_id, trait, guided, pronouns)
     VALUES (v_branch, p_scenario, sc.protagonist_id, p_trait, COALESCE(p_guided, FALSE), COALESCE(p_pronouns, 'they'));
@@ -568,8 +581,8 @@ BEGIN
 
         IF v_ok THEN
             FOREACH c IN ARRAY se.needs_clues LOOP
-                IF NOT EXISTS (SELECT 1 FROM event e
-                               WHERE e.branch_id = p_branch AND e.actor_id = p_actor
+                IF NOT EXISTS (SELECT 1 FROM lineage_events(p_branch, 9223372036854775807) e
+                               WHERE e.actor_id = p_actor
                                  AND e.action_type = 'discover' AND e.payload ->> 'clue' = c) THEN
                     v_ok := FALSE;
                 END IF;
@@ -639,16 +652,39 @@ BEGIN
     INTO v_lines
     FROM (
         SELECT e.event_id, e.tick, 'village' AS who, e.payload ->> 'reckon' AS txt
-        FROM event e
-        WHERE e.branch_id = p_branch AND e.action_type = 'story_event' AND e.payload ? 'reckon'
+        FROM lineage_events(p_branch, 9223372036854775807) e
+        WHERE e.action_type = 'story_event' AND e.payload ? 'reckon'
         UNION ALL
         SELECT e.event_id, e.tick, 'you' AS who, o.reckon_line
-        FROM event e
+        FROM lineage_events(p_branch, 9223372036854775807) e
         JOIN story_option o ON o.beat_key = e.payload ->> 'beat' AND o.option_key = e.payload ->> 'option'
-        WHERE e.branch_id = p_branch AND e.actor_id = p_actor AND e.action_type = 'story_choice'
+        WHERE e.actor_id = p_actor AND e.action_type = 'story_choice'
           AND o.reckon_line IS NOT NULL
     ) t;
 
     RETURN v_lines;
 END;
 $$;
+
+-- When a story branch is forked, the child branch inherits the parent's playthrough metadata
+-- (skipping temporary lookback_* scratch branches).
+CREATE FUNCTION story_on_branch_fork()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NEW.parent_id IS NOT NULL AND NEW.name NOT LIKE 'lookback\_%' THEN
+        INSERT INTO playthrough (branch_id, scenario_key, actor_id, trait, guided, pronouns)
+        SELECT NEW.branch_id, scenario_key, actor_id, trait, guided, pronouns
+        FROM playthrough
+        WHERE branch_id = NEW.parent_id
+        ON CONFLICT (branch_id) DO NOTHING;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER story_branch_fork
+AFTER INSERT ON branch
+FOR EACH ROW
+EXECUTE FUNCTION story_on_branch_fork();

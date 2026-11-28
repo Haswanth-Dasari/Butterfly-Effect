@@ -1,4 +1,5 @@
 -- DEVELOPMENT ONLY. Destroys all data.
+DROP FUNCTION IF EXISTS story_on_branch_fork CASCADE;
 DROP FUNCTION IF EXISTS story_reckoning CASCADE;
 DROP FUNCTION IF EXISTS story_resolve CASCADE;
 DROP FUNCTION IF EXISTS story_on_day_start CASCADE;

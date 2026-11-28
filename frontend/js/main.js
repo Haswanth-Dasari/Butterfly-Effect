@@ -143,7 +143,7 @@ function updateTop() {
   $('#st-day').replaceChildren(iconSvg(map?.phase === 'night' ? 'moon' : 'sun', 16), ` Day ${store.tick}`);
   const b = store.branches.find((x) => x.branch_id === store.session.branchId);
   const main = !b || !b.parent_id;
-  $('#st-branch').className = `chip-stat branch ${main ? '' : 'alt'}`; $('#st-branch').replaceChildren(iconSvg('worlds', 15), inStory() ? 'Who Burned the Mill?' : main ? 'Main village' : b.name);
+  $('#st-branch').className = `chip-stat branch ${main ? '' : 'alt'}`; $('#st-branch').replaceChildren(iconSvg('worlds', 15), inStory() ? (b?.name || 'Who Burned the Mill?') : main ? 'Main village' : b.name);
   $('#st-coins').replaceChildren(iconSvg('coin', 16), money(me.state?.coins ?? 0)); $('#st-trust').replaceChildren(iconSvg('heart', 16), `${me.state?.trust ?? '–'}`);
   $('#st-mood').replaceChildren(moodPill(me.state?.mood));
   const left = me.actionsRemainingToday ?? 3;
@@ -347,7 +347,9 @@ async function switchBranch(branchId) {
     ghostTick = null; map.setView(null); setGhost(null);
     live?.close(); live = connectLive(onLive, (st) => $('#live').classList.toggle('live', st === 'live'));
     seenEvents = new Set(); store.branches = await api.branches(); await refreshAll();
-    bus.emit('branch'); bus.emit('tick'); toast('You step into another version of Alderbrook.', 'good'); map.setPhase(phaseFromActions());
+    bus.emit('branch'); bus.emit('tick');
+    await Promise.all([panels.story?.update(), panels.board?.update(), panels.village?.update(), panels.why?.update?.()]);
+    toast('You step into another version of Alderbrook.', 'good'); map.setPhase(phaseFromActions());
   } catch (err) { toast(flavor(err), 'bad'); }
 }
 function openFork(day) { selectTab('worlds'); panels.worlds.setForkDay(day ?? store.tick); }

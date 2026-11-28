@@ -70,6 +70,8 @@ GRANT EXECUTE ON FUNCTION
     butterfly_score,
     current_tick,
     entity_state_at_lineage,
+    lineage_branches,
+    lineage_events,
     look_back
 TO player_role;
 
@@ -96,6 +98,8 @@ GRANT EXECUTE ON FUNCTION
     verify_causal_structures,
     event_hash,
     entity_state_at_lineage,
+    lineage_branches,
+    lineage_events,
     look_back
 TO game_master_role;
 
@@ -116,6 +120,8 @@ GRANT EXECUTE ON FUNCTION
     verify_causal_structures,
     event_hash,
     entity_state_at_lineage,
+    lineage_branches,
+    lineage_events,
     look_back
 TO auditor_role;
 

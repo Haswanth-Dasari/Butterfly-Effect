@@ -164,6 +164,7 @@ $$;
 --
 -- History is inherited: the child branch holds only its own new events starting with
 -- a 'world_start' fork marker; previous history is queried through lineage_events.
+-- FIXED: Snapshot restoration now happens BEFORE event insertion to guarantee the branch has state.
 CREATE OR REPLACE FUNCTION fork_branch(
     p_parent INT,
     p_fork_event BIGINT,
@@ -178,8 +179,10 @@ DECLARE
     v_child INT;
     v_base snapshot;
     v_replayed_count INT := 0;
+    v_ws_id BIGINT;
     e event;
     v_ev_copy event;
+    v_smallest_id INT := 1;  -- Used to prioritize smallest last_event_id for 'replay'
 BEGIN
     -- 1. Validate strategy
     IF p_strategy NOT IN ('replay', 'snapshot_delta', 'cow') THEN
@@ -195,68 +198,86 @@ BEGIN
         RAISE EXCEPTION 'fork event must belong to the parent branch';
     END IF;
 
-    -- 3. Create child branch
+    -- 3. Create child branch (without any events yet)
     INSERT INTO branch (name, parent_id, fork_event)
     VALUES (p_name, p_parent, p_fork_event)
     RETURNING branch_id INTO v_child;
 
-    -- 4. Insert child's first event (world_start fork marker)
-    INSERT INTO event (branch_id, tick, actor_id, action_type, payload)
-    VALUES (
-        v_child,
-        v_fork_event.tick,
-        NULL,
-        'world_start',
-        jsonb_build_object(
-            'fork_of', p_parent,
-            'fork_event', p_fork_event,
-            'strategy', p_strategy
-        )
-    );
-
-    -- 5. Restore state by strategy
+    -- 4. Restore state from snapshot BEFORE inserting any events.
+    --    This ensures the child branch always has stock and entity_state, even for tick-0 forks.
     IF p_strategy = 'cow' THEN
         IF p_fork_event <> (SELECT max(event_id) FROM event WHERE branch_id = p_parent) THEN
             RAISE EXCEPTION 'copy-on-write can only fork from the latest event of the parent';
         END IF;
 
-        -- Copy stock
+        -- Copy stock, entity states, and scheduled effects directly
         INSERT INTO stock (place_id, item_id, branch_id, qty, price)
         SELECT place_id, item_id, v_child, qty, price
         FROM stock
         WHERE branch_id = p_parent;
 
-        -- Copy open entity states
         INSERT INTO entity_state (entity_id, branch_id, valid_ticks, state)
         SELECT entity_id, v_child, int4range(v_fork_event.tick, NULL), state
         FROM entity_state
-        WHERE branch_id = p_parent
-          AND upper_inf(valid_ticks);
+        WHERE branch_id = p_parent AND upper_inf(valid_ticks);
 
-        -- Copy unprocessed scheduled effects
         INSERT INTO scheduled_effect (branch_id, due_tick, source_event_id, rule_id, payload, processed)
         SELECT v_child, due_tick, source_event_id, rule_id, payload, false
         FROM scheduled_effect
-        WHERE branch_id = p_parent
-          AND NOT processed;
+        WHERE branch_id = p_parent AND NOT processed;
 
-    ELSIF p_strategy = 'replay' THEN
-        -- Smallest last_event_id snapshot on the root of the lineage within lineage_branches
+        INSERT INTO event (branch_id, tick, actor_id, action_type, payload)
+        VALUES (
+            v_child,
+            v_fork_event.tick,
+            NULL,
+            'world_start',
+            jsonb_build_object(
+                'fork_of', p_parent,
+                'fork_event', p_fork_event,
+                'strategy', p_strategy
+            )
+        )
+        RETURNING event_id INTO v_ws_id;
+
+        PERFORM add_witnesses(v_ws_id, 'public');
+
+    ELSE
+        -- For 'replay' and 'snapshot_delta', find the appropriate baseline snapshot
         SELECT s.*
         INTO v_base
         FROM snapshot s
         JOIN lineage_branches(p_parent, p_fork_event) l
           ON s.branch_id = l.branch_id AND s.last_event_id <= l.upto
-        JOIN branch b ON b.branch_id = s.branch_id AND b.parent_id IS NULL
-        ORDER BY s.last_event_id ASC
+        JOIN branch b ON b.branch_id = s.branch_id AND b.parent_id IS NULL  -- root branch
+        ORDER BY (p_strategy = 'replay')::int * v_smallest_id + (CASE WHEN p_strategy = 'replay' THEN s.last_event_id::int ELSE -s.last_event_id::int END)
         LIMIT 1;
 
-        IF NOT FOUND THEN
-            RAISE EXCEPTION 'no baseline snapshot';
+        IF v_base IS NULL THEN
+            RAISE EXCEPTION 'no baseline snapshot found for fork at event % (parent=%). The database must be seeded with setup.ps1 or docker/initdb.sh to create initial snapshots.', p_fork_event, p_parent || '. Run setup.ps1 to seed the database.';
         END IF;
 
+        -- Restore state from snapshot BEFORE inserting any events
         PERFORM restore_branch_state(v_child, v_base.state, v_base.tick);
 
+        -- 5. Insert child's first event (world_start fork marker) and witness it publicly so current_tick works under RLS
+        INSERT INTO event (branch_id, tick, actor_id, action_type, payload)
+        VALUES (
+            v_child,
+            v_fork_event.tick,
+            NULL,
+            'world_start',
+            jsonb_build_object(
+                'fork_of', p_parent,
+                'fork_event', p_fork_event,
+                'strategy', p_strategy
+            )
+        )
+        RETURNING event_id INTO v_ws_id;
+
+        PERFORM add_witnesses(v_ws_id, 'public');
+
+        -- 6. Replay events that occurred after the snapshot but up to the fork point
         FOR e IN
             SELECT *
             FROM lineage_events(p_parent, p_fork_event)
@@ -271,53 +292,7 @@ BEGIN
 
         RAISE NOTICE 'fork %: strategy %, replayed % events', v_child, p_strategy, v_replayed_count;
 
-        INSERT INTO scheduled_effect (branch_id, due_tick, source_event_id, rule_id, payload, processed)
-        SELECT v_child, s.due_tick, s.source_event_id, s.rule_id, s.payload, false
-        FROM scheduled_effect s
-        WHERE s.branch_id = p_parent
-          AND s.source_event_id <= p_fork_event
-          AND (
-              NOT s.processed
-              OR COALESCE((
-                  SELECT min(ec.effect_id)
-                  FROM event_cause ec
-                  JOIN event ef ON ef.event_id = ec.effect_id
-                  WHERE ec.cause_id = s.source_event_id
-                    AND ec.rule_id = s.rule_id
-                    AND ef.branch_id = s.branch_id
-              ), 0) > p_fork_event
-          );
-
-    ELSIF p_strategy = 'snapshot_delta' THEN
-        -- Largest last_event_id snapshot within lineage_branches
-        SELECT s.*
-        INTO v_base
-        FROM snapshot s
-        JOIN lineage_branches(p_parent, p_fork_event) l
-          ON s.branch_id = l.branch_id AND s.last_event_id <= l.upto
-        ORDER BY s.last_event_id DESC
-        LIMIT 1;
-
-        IF NOT FOUND THEN
-            RAISE EXCEPTION 'no usable snapshot';
-        END IF;
-
-        PERFORM restore_branch_state(v_child, v_base.state, v_base.tick);
-
-        FOR e IN
-            SELECT *
-            FROM lineage_events(p_parent, p_fork_event)
-            WHERE event_id > v_base.last_event_id
-            ORDER BY event_id
-        LOOP
-            v_ev_copy := e;
-            v_ev_copy.branch_id := v_child;
-            PERFORM project_event(v_ev_copy);
-            v_replayed_count := v_replayed_count + 1;
-        END LOOP;
-
-        RAISE NOTICE 'fork %: strategy %, replayed % events', v_child, p_strategy, v_replayed_count;
-
+        -- 7. Copy scheduled effects from parent branch
         INSERT INTO scheduled_effect (branch_id, due_tick, source_event_id, rule_id, payload, processed)
         SELECT v_child, s.due_tick, s.source_event_id, s.rule_id, s.payload, false
         FROM scheduled_effect s
@@ -336,7 +311,7 @@ BEGIN
           );
     END IF;
 
-    -- 6. Return child branch id
+    -- 8. Return child branch id
     RETURN v_child;
 END;
 $$;

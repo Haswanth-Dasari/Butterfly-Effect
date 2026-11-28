@@ -164,9 +164,8 @@ BEGIN
        OR EXISTS (SELECT 1 FROM playthrough pt WHERE pt.branch_id = p_branch AND pt.actor_id = p_actor) THEN
         SELECT count(*)
         INTO v_action_count
-        FROM event
-        WHERE branch_id = p_branch
-          AND actor_id = p_actor
+        FROM lineage_events(p_branch, 9223372036854775807)
+        WHERE actor_id = p_actor
           AND tick = v_tick
           AND (action_type IN (
               'gift', 'trade', 'steal', 'rumor', 'build',

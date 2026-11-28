@@ -166,14 +166,40 @@ router.post('/fork', requireAuth, async (req, res) => {
   }
   try {
     const out = await withGm(async (client) => {
+      let targetBranch = parent;
       let ev = forkEvent;
       if (!Number.isInteger(ev)) {
+        let cutoff = null;
+        if (tick > 0 && strategy !== 'cow') {
+          const fa = await client.query(
+            `SELECT min(event_id) AS id
+               FROM lineage_events($1, 9223372036854775807)
+              WHERE tick = $2
+                AND action_type IN (
+                  'gift', 'trade', 'steal', 'rumor', 'build',
+                  'hire', 'set_price', 'help_harvest', 'sabotage', 'feast', 'story_choice'
+                )`,
+            [parent, tick]
+          );
+          if (fa.rows[0].id !== null) cutoff = Number(fa.rows[0].id);
+        }
         const r = await client.query(
-          'SELECT max(event_id) AS id FROM event WHERE branch_id = $1 AND tick <= $2', [parent, tick]);
-        ev = r.rows[0].id === null ? null : Number(r.rows[0].id);
+          `SELECT branch_id, event_id AS id
+             FROM lineage_events($1, 9223372036854775807)
+            WHERE tick <= $2
+              AND ($3::bigint IS NULL OR event_id < $3::bigint)
+            ORDER BY event_id DESC LIMIT 1`,
+          [parent, tick, cutoff]
+        );
+        if (r.rowCount > 0) {
+          targetBranch = Number(r.rows[0].branch_id);
+          ev = Number(r.rows[0].id);
+        } else {
+          ev = null;
+        }
       }
       if (ev === null || ev === undefined) throw new Error('nothing happened on or before that day in this village');
-      const r = await client.query('SELECT fork_branch($1, $2, $3, $4) AS branch_id', [parent, ev, name.trim().slice(0, 60), strategy]);
+      const r = await client.query('SELECT fork_branch($1, $2, $3, $4) AS branch_id', [targetBranch, ev, name.trim().slice(0, 60), strategy]);
       return { childBranchId: r.rows[0].branch_id, forkEvent: Number(ev) };
     });
     res.json(out);

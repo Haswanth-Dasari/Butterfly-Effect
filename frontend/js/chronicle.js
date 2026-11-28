@@ -1,6 +1,6 @@
 // Ask Why: the Chronicle. A recent-events feed to point at, and a vertical
 // timeline that walks back from the thing you asked about to its root cause.
-import { h, store, bus } from './util.js';
+import { h, store, bus, s } from './util.js';
 import { api, flavor } from './api.js';
 import { describe, ACTION_META, iconSvg, eventPlaceId, eventTargets } from './narrate.js';
 import { toast } from './ui.js';
@@ -28,12 +28,17 @@ export function createChroniclePanel(ctx) {
       const e = details[i] || { action_type: r.action_type, actor_name: r.actor_name, payload: {}, tick: r.tick };
       const mine = e.actor_id === me && me !== undefined;
       const isRoot = i === 0 && rows.length > 1; const isTarget = i === last;
+      const stepText = rows.length > 1 ? `${rows.length - 1} step${rows.length === 2 ? '' : 's'} to cause` : null;
       return h('div.link', { class: `${isRoot ? 'root' : ''} ${isTarget ? 'target' : ''} ${mine ? 'you' : ''}`, style: { animationDelay: `${i * 140}ms` } },
-        h('div.day', `Day ${r.tick}`, isRoot ? h('span.tag.root', 'root cause') : null, isTarget ? h('span.tag.target', rows.length > 1 ? 'what you asked about' : 'this event') : null, mine ? h('span.tag.you', 'you') : null),
+        h('div.day', `Day ${r.tick}`,
+          isRoot ? h('span.tag.root', 'root cause') : null,
+          isTarget ? h('span.tag.target', rows.length > 1 ? 'what you asked about' : 'this event') : null,
+          mine ? h('span.tag.you', 'you') : null,
+          rows.length > 1 ? h('span.tag.steps', stepText) : null),
         h('div.body', describe({ ...e, actor_name: e.actor_name || r.actor_name })),
         r.narrative && i < last ? h('div.why', r.narrative) : null);
     });
-    const root = details[0]; const rootMine = rows.length > 1 && root?.actor_id === me;
+    const rootEv = details[0]; const rootMine = rows.length > 1 && rootEv?.actor_id === me;
     const verdict = rows.length > 1
       ? h('div.verdict', h('h3', rootMine ? 'It started with you.' : 'The trail leads back to a single moment.'),
           h('p', { style: { margin: '0 0 8px', fontFamily: 'var(--serif)' } }, rootMine
@@ -49,17 +54,20 @@ export function createChroniclePanel(ctx) {
     const evs = store.events.filter((e) => !['story_choice', 'story_start', 'story_enter'].includes(e.action_type)).slice(0, 40);
     feed.replaceChildren(...(evs.length ? evs.map((e) => {
       const meta = ACTION_META[e.action_type];
-      return h('button.fev', { class: `${selected === String(e.event_id) ? 'sel' : ''} ${e.is_cascade ? 'cascade' : ''} ${seen.has(e.event_id) ? '' : 'new'}`, style: { '--hue': meta?.hue }, onclick: () => ask(e.event_id), title: 'Ask why' },
+      const causalDepth = e.causal_depth || '-';
+      return h('button.fev', { class: `${selected === String(e.event_id) ? 'sel' : ''} ${e.is_cascade ? 'cascade' : ''} ${seen.has(e.event_id) ? '' : 'new'}`, style: { '--hue': meta?.hue }, onclick: () => ask(e.event_id), title: 'Click to trace why this happened' },
         h('span.ico', iconSvg(e.action_type in ACTION_META ? e.action_type : 'village', 17)),
-        h('span.t', describe(e)), h('span.w', `d${e.tick}`));
+        h('span.t', describe(e)), h('span.w', `d${e.tick}`),
+        causalDepth && causalDepth !== '-' ? h('span.depth', `depth: ${causalDepth}`) : null);
     }) : [h('div.empty', 'Nothing has happened that you witnessed. Do something.')]));
     seen = new Set(store.events.map((e) => e.event_id));
   }
   const input = h('input', { type: 'number', min: 1, placeholder: 'Event number', 'aria-label': 'Event number' });
   const feed = h('div.feed');
-  root.append(h('h2', 'Ask the village why'), h('p.sub', 'Point at anything you saw. The village walks you back to the first cause. You only know what you witnessed.'),
+  root.append(h('h2', 'Ask the village why'),
+    h('p.sub', 'Click any event in the feed to trace its cause. The village walks you back to the first reason. You only know what you witnessed.'),
     h('div.sect', { style: { marginTop: 0 } }, 'Things you saw'), feed,
-    h('div.askrow', input, h('button.btn.sm', { onclick: () => { if (input.value) ask(input.value); } }, 'Ask why')),
+    h('div.askrow', input, h('button.btn.sm', { onclick: () => { if (input.value) ask(input.value); } }, iconSvg('help', 16), 'Ask why by ID')),
     h('div.sect', 'The Chronicle'), out);
   out.append(h('div.empty', 'Choose an event above.'));
   drawFeed();

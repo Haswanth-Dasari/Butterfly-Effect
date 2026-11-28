@@ -7,6 +7,7 @@ DO $$
 DECLARE
     r JSONB; v_branch INT; v_actor INT; v_state JSONB; v_scene JSONB; v_board JSONB; v_comp JSONB;
     v_ev JSONB; v_n INT; v_threw BOOLEAN; v_main INT; v_choice BIGINT; v_branch2 INT;
+    v_fork_ev BIGINT; v_fork INT; v_lb JSONB;
 BEGIN
     SELECT branch_id INTO v_main FROM branch WHERE name = 'main' AND parent_id IS NULL;
 
@@ -200,4 +201,48 @@ BEGIN
         RAISE EXCEPTION 'playthroughs must not share choices';
     END IF;
     RAISE NOTICE 'PASS 15 playthroughs are isolated';
+
+    -- ===== 16. Rewind & fork a story playthrough: inherits playthrough, clues, choices, and plays independently =====
+    -- Look back on a story branch must still clean up its scratch branch cleanly
+    v_lb := look_back(v_branch, 1);
+    IF v_lb IS NULL THEN RAISE EXCEPTION 'look_back on story branch returned null'; END IF;
+
+    SELECT max(event_id) INTO v_fork_ev FROM event WHERE branch_id = v_branch AND tick <= 1;
+    v_fork := fork_branch(v_branch, v_fork_ev, 'What if (day 1)', 'snapshot_delta');
+
+    IF NOT EXISTS (SELECT 1 FROM playthrough WHERE branch_id = v_fork AND scenario_key = 'mystery' AND actor_id = 11 AND trait = 'kind' AND guided) THEN
+        RAISE EXCEPTION 'forked story branch missing playthrough row';
+    END IF;
+
+    -- Verify current_tick under player_role + RLS
+    PERFORM set_config('app.actor_id', '11', true);
+    SET LOCAL ROLE butterfly_app;
+    IF current_tick(v_fork) <> 1 THEN
+        RAISE EXCEPTION 'current_tick under RLS on forked branch expected 1, got %', current_tick(v_fork);
+    END IF;
+    v_scene := story_scene(v_fork, 11);
+    IF v_scene IS NULL OR (v_scene->>'day')::int <> 1 OR (v_scene->>'actions_left')::int <> 0 THEN
+        RAISE EXCEPTION 'forked story_scene wrong: %', v_scene;
+    END IF;
+    IF jsonb_array_length(v_scene->'done') <> 3 THEN
+        RAISE EXCEPTION 'forked branch should inherit 3 day-1 choices, got %', jsonb_array_length(v_scene->'done');
+    END IF;
+    v_board := story_board(v_fork, 11);
+    IF NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_board->'clues') c WHERE c->>'key' = 'C01')
+       OR EXISTS (SELECT 1 FROM jsonb_array_elements(v_board->'clues') c WHERE c->>'key' = 'C25') THEN
+        RAISE EXCEPTION 'forked case board should have C01 and not C25: %', v_board->'clues';
+    END IF;
+    RESET ROLE;
+    PERFORM set_config('app.actor_id', '', true);
+
+    -- Advance forked branch to Day 2 and make a different choice without affecting parent
+    PERFORM advance_day(v_fork);
+    PERFORM story_choose(v_fork, 11, 'd2_quarrel', 'defend');
+    IF NOT story_chose(v_fork, 11, 'd2_quarrel:defend') OR story_chose(v_fork, 11, 'd2_quarrel:apologise') THEN
+        RAISE EXCEPTION 'forked branch should record defend and not parent apologise';
+    END IF;
+    IF story_chose(v_branch, 11, 'd2_quarrel:defend') OR NOT story_chose(v_branch, 11, 'd2_quarrel:apologise') THEN
+        RAISE EXCEPTION 'parent branch should remain unaffected by forked branch choice';
+    END IF;
+    RAISE NOTICE 'PASS 16 story rewind & fork inherits playthrough, clues, choices, and diverges cleanly';
 END $$;

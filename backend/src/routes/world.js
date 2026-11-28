@@ -86,8 +86,8 @@ router.get('/me', requireAuth, async (req, res) => {
         WHERE entity_id = $1 AND branch_id = $2 AND upper_inf(valid_ticks)`, [actorId, branchId]);
     const tick = (await client.query('SELECT current_tick($1) AS t', [branchId])).rows[0].t;
     const used = await client.query(
-      `SELECT count(*)::int AS n FROM event
-        WHERE branch_id = $1 AND actor_id = $2 AND tick = $3
+      `SELECT count(*)::int AS n FROM lineage_events($1, 9223372036854775807)
+        WHERE actor_id = $2 AND tick = $3
           AND (action_type = ANY($4::text[]) OR (action_type = 'story_choice' AND payload @> '{"cost":1}'::jsonb))`,
       [branchId, actorId, tick, PLAYER_ACTIONS]);
     const n = used.rows[0].n;
@@ -122,8 +122,8 @@ router.get('/events', requireAuth, async (req, res) => {
       `SELECT e.event_id::text AS event_id, e.tick, e.actor_id, a.name AS actor_name,
               e.action_type, e.payload,
               EXISTS (SELECT 1 FROM event_cause ec WHERE ec.effect_id = e.event_id) AS is_cascade
-         FROM event e LEFT JOIN actor a ON a.actor_id = e.actor_id
-        WHERE e.branch_id = $1 AND e.event_id > $2
+         FROM lineage_events($1, 9223372036854775807) e LEFT JOIN actor a ON a.actor_id = e.actor_id
+        WHERE e.event_id > $2
         ORDER BY e.event_id DESC LIMIT $3`, [req.actor.branchId, since, limit]);
     return r.rows;
   });
